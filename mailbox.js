@@ -1,22 +1,3 @@
-// Shared Library links use the same categories and anchors as the command reference.
-(() => {
-  const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const nav = document.getElementById('filters');
-  const select = document.getElementById('toolCategory');
-  for (const category of ['all', ...Object.keys(commands)]) {
-    const label = category === 'all' ? 'All commands' : category;
-    const href = 'index.html' + (category === 'all' ? '' : '#category-' + slug(category));
-    const link = document.createElement('a');
-    link.textContent = label; link.href = href; nav.append(link);
-    const option = document.createElement('option');
-    option.textContent = label; option.value = href; select.append(option);
-  }
-  const option = document.createElement('option');
-  option.textContent = 'Shared mailbox'; option.value = 'shared-mailbox-automapping.html'; option.selected = true; select.append(option);
-  select.addEventListener('change', () => { location.href = select.value; });
-  document.getElementById('catalogSummary').textContent = Object.values(commands).flat().length + ' commands · ' + Object.keys(commands).length + ' categories';
-})();
-
 (() => {
       'use strict';
       const $ = id => document.getElementById(id);

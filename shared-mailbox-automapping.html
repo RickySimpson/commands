@@ -10,12 +10,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7239e7bd9263">
-  <link rel="stylesheet" href="mailbox.css?v=8784d8767bb6">
+  <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
+  <link rel="stylesheet" href="mailbox.css?v=010eacdd55ea">
   <script src="commands.js?v=1d3e3747048d" defer></script>
-  <script src="mailbox.js?v=f9197e601e66" defer></script>
+  <script src="library-navigation.js?v=d9a0b11350da" defer></script>
+  <script src="mailbox.js?v=cca514e1a67f" defer></script>
 </head>
-<body class="mailbox-page">
+<body class="mailbox-page tool-page">
   <a class="skip-link" href="#mailboxTool">Skip to mailbox tool</a>
   <div class="container">
     <header class="header">
@@ -23,7 +24,7 @@
       <p class="catalog-summary" id="catalogSummary"></p>
     </header>
     <div class="workspace">
-      <aside class="sidebar" aria-label="Library navigation"><p class="nav-label">LIBRARY</p><nav id="filters" aria-label="Command categories"></nav><a class="library-tool-link" href="shared-mailbox-automapping.html" aria-current="page">Shared mailbox</a><a class="library-favorites-link" href="index.html#favorites">☆ Favorites</a><p class="sidebar-help">Build and copy a script.<br>Run it in Exchange Online PowerShell.</p></aside>
+      <aside class="sidebar" aria-label="Library navigation"><p class="nav-label">LIBRARY</p><nav id="filters" aria-label="Command categories"></nav><a class="library-tool-link" href="shared-mailbox-automapping.html" aria-current="page">Shared mailbox</a><a class="library-tool-link" href="convert-case.html">Convert Case</a><a class="library-favorites-link" href="index.html#favorites">☆ Favorites</a><p class="sidebar-help">Build and copy a script.<br>Run it in Exchange Online PowerShell.</p></aside>
       <main class="library mailbox-tool" id="mailboxTool" tabindex="-1">
         <label class="mobile-category tool-category" for="toolCategory">Library<select id="toolCategory"></select></label>
 

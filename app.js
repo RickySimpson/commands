@@ -197,14 +197,20 @@ for (const category of ['all', ...Object.keys(commands)]) {
     $('categorySelect').append(option);
 }
 function clearSearch() { searchInput.value = ''; renderCommands(); searchInput.focus(); }
-const mailboxOption = element('option', '', 'Shared mailbox');
-mailboxOption.value = 'shared-mailbox';
-$('categorySelect').append(mailboxOption);
+const toolLinks = new Map();
+for (const link of document.querySelectorAll('.library-tool-link')) {
+    const href = link.getAttribute('href');
+    toolLinks.set(href, link.href);
+    $('categorySelect').add(new Option(link.textContent, href));
+}
 searchInput.addEventListener('input', renderCommands);
 $('clearSearch').addEventListener('click', clearSearch);
 $('categorySelect').addEventListener('change', event => {
-    if (event.target.value === 'shared-mailbox') location.href = 'shared-mailbox-automapping.html';
-    else setFilter(event.target.value);
+    const destination = toolLinks.get(event.target.value);
+    if (destination) {
+        event.target.value = activeFilter;
+        location.href = destination;
+    } else setFilter(event.target.value);
 });
 $('favoritesOnly').addEventListener('click', () => {
     favoritesOnly = !favoritesOnly;

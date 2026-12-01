@@ -1,0 +1,56 @@
+.case-editor { max-width:780px; }
+.case-editor h1 { font-size:25px; letter-spacing:-.03em; }
+.case-intro { margin:8px 0 24px; color:var(--muted); font-size:13px; line-height:1.7; }
+.case-label,.case-modes legend { display:block; font-size:13px; font-weight:700; }
+.case-editor > .case-label { margin-bottom:8px; }
+.case-editor textarea {
+    display:block;
+    width:100%;
+    min-height:130px;
+    resize:vertical;
+    padding:12px;
+    border:1px solid #c5cfdd;
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+    font:inherit;
+    font-size:16px;
+    line-height:1.55;
+    caret-color:var(--blue);
+}
+.case-editor textarea::placeholder { color:var(--muted); opacity:1; }
+.case-editor textarea::selection { background:#dce8fc; color:var(--ink); }
+#caseResult { background:#f6f8fb; }
+.case-modes { min-width:0; margin:16px 0 20px; padding:0; border:0; }
+.case-modes legend { margin-bottom:8px; padding:0; }
+.case-options { display:flex; flex-wrap:wrap; gap:8px; }
+.case-options label { display:grid; position:relative; }
+.case-options input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.case-options span {
+    display:grid;
+    place-items:center;
+    min-height:36px;
+    padding:6px 12px;
+    border:1px solid #c5cfdd;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:700;
+    text-align:center;
+}
+.case-options label:hover span { background:#f0f4fa; }
+.case-options input:checked + span { border-color:#9eb7e8; background:#e5edfc; color:#214f9f; }
+.case-options input:focus-visible + span { outline:3px solid #3478ed; outline-offset:2px; }
+.case-result-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+#copyResult { min-height:36px; border-color:var(--blue); background:var(--blue); color:#fff; font-size:13px; }
+#copyResult:hover:not(:disabled) { border-color:#1c489f; background:#1c489f; }
+#copyResult:disabled { border-color:var(--border); background:#f5f6f8; color:var(--muted); cursor:default; }
+.case-status { min-height:1.5em; margin:8px 0 0; color:#214f9f; font-size:13px; }
+
+@media(max-width:700px) {
+    .case-tool .mobile-category { margin:0 0 20px; }
+    .case-editor h1 { font-size:22px; }
+    .case-intro { margin-bottom:18px; }
+    .case-editor textarea { min-height:120px; }
+    .case-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .case-options span,#copyResult { min-height:44px; }
+}
