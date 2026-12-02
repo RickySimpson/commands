@@ -5,6 +5,7 @@
     const result = document.getElementById('caseResult');
     const copy = document.getElementById('copyResult');
     const status = document.getElementById('caseStatus');
+    const phoneError = document.getElementById('phoneError');
     const modes = document.querySelectorAll('input[name="textCase"]');
 
     function sentenceCase(text) {
@@ -34,9 +35,31 @@
         words: capitalizeWords
     };
 
+    const phoneFormats = {
+        'phone-periods': parts => parts.join('.'),
+        'phone-dashes': parts => parts.join('-'),
+        'phone-parentheses': ([areaCode, prefix, lineNumber]) => `(${areaCode}) ${prefix}-${lineNumber}`,
+        'phone-digits': parts => parts.join('')
+    };
+
+    function formatPhone(text, format) {
+        const parts = /^(?:\+1[. -]?)?(?:(\d{3})|\((\d{3})\))[. -]?(\d{3})[. -]?(\d{4})$/.exec(text);
+        if (!parts) return '';
+
+        const [, plainAreaCode, parenthesizedAreaCode, prefix, lineNumber] = parts;
+        return format([plainAreaCode ?? parenthesizedAreaCode, prefix, lineNumber]);
+    }
+
     function update() {
         const mode = Array.from(modes).find(option => option.checked).value;
-        result.value = conversions[mode](input.value);
+        const phoneFormat = phoneFormats[mode];
+        const text = input.value;
+        const trimmed = phoneFormat ? text.trim() : '';
+        result.value = phoneFormat ? formatPhone(trimmed, phoneFormat) : conversions[mode](text);
+        const invalid = trimmed.length > 0 && !result.value;
+        input.setAttribute('aria-invalid', String(invalid));
+        const message = invalid ? 'Enter one 10-digit number, with or without +1.' : '';
+        if (phoneError.textContent !== message) phoneError.textContent = message;
         copy.disabled = result.value.length === 0;
         status.textContent = '';
     }

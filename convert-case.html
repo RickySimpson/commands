@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Convert text to lowercase, uppercase, sentence case, or capitalize each word in your browser.">
+  <meta name="description" content="Change text case or format 10-digit phone numbers with periods, dashes, parentheses, or digits only in your browser.">
   <meta name="theme-color" content="#f6f8fc">
   <title>Convert Case | Command Reference</title>
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
-  <link rel="stylesheet" href="convert-case.css?v=e57d2c49f1b3">
+  <link rel="stylesheet" href="convert-case.css?v=2b78b2a89927">
   <script src="commands.js?v=1d3e3747048d" defer></script>
   <script src="library-navigation.js?v=d9a0b11350da" defer></script>
-  <script src="convert-case.js?v=ea36d17442f5" defer></script>
+  <script src="convert-case.js?v=93fd8072316e" defer></script>
 </head>
 <body class="tool-page">
   <a class="skip-link" href="#caseTool">Skip to Convert Case</a>
@@ -35,18 +35,27 @@
         <label class="mobile-category" for="toolCategory">Library<select id="toolCategory"></select></label>
         <div class="case-editor">
           <h1>Convert Case</h1>
-          <p class="case-intro">Paste text, choose a case, and copy the result. Your text stays in your browser.</p>
+          <p class="case-intro">Change text case or format a phone number, then copy the result. Your text stays in your browser.</p>
 
           <label class="case-label" for="caseInput">Original text</label>
-          <textarea id="caseInput" rows="6" placeholder="Paste or type your text here" spellcheck="false" autocomplete="off"></textarea>
+          <textarea id="caseInput" rows="6" placeholder="Paste text or a phone number" spellcheck="false" autocomplete="off" aria-describedby="phoneError"></textarea>
+          <p class="case-error" id="phoneError" role="status"></p>
 
           <fieldset class="case-modes">
-            <legend>Change case</legend>
-            <div class="case-options">
+            <legend class="sr-only">Output format</legend>
+            <p class="case-label" id="textCaseLabel">Change case</p>
+            <div class="case-options" role="group" aria-labelledby="textCaseLabel">
               <label><input type="radio" name="textCase" value="lower" checked><span>Lowercase</span></label>
               <label><input type="radio" name="textCase" value="upper"><span>Uppercase</span></label>
               <label><input type="radio" name="textCase" value="sentence"><span>Sentence case</span></label>
               <label><input type="radio" name="textCase" value="words"><span>Capitalize Each Word</span></label>
+            </div>
+            <p class="case-label" id="phoneFormatLabel">Phone number (10 digits, optional +1)</p>
+            <div class="case-options" role="group" aria-labelledby="phoneFormatLabel">
+              <label><input type="radio" name="textCase" value="phone-periods"><span>Periods</span></label>
+              <label><input type="radio" name="textCase" value="phone-dashes"><span>Dashes</span></label>
+              <label><input type="radio" name="textCase" value="phone-parentheses"><span>Parentheses</span></label>
+              <label><input type="radio" name="textCase" value="phone-digits"><span>Digits only</span></label>
             </div>
           </fieldset>
 
