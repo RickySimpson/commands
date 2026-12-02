@@ -6,6 +6,7 @@
     const copy = document.getElementById('copyResult');
     const status = document.getElementById('caseStatus');
     const phoneError = document.getElementById('phoneError');
+    const includeCountryCode = document.getElementById('includeCountryCode');
     const modes = document.querySelectorAll('input[name="textCase"]');
 
     function sentenceCase(text) {
@@ -42,12 +43,13 @@
         'phone-digits': parts => parts.join('')
     };
 
-    function formatPhone(text, format) {
+    function formatPhone(text, format, withCountryCode) {
         const parts = /^(?:\+1[. -]?)?(?:(\d{3})|\((\d{3})\))[. -]?(\d{3})[. -]?(\d{4})$/.exec(text);
         if (!parts) return '';
 
         const [, plainAreaCode, parenthesizedAreaCode, prefix, lineNumber] = parts;
-        return format([plainAreaCode ?? parenthesizedAreaCode, prefix, lineNumber]);
+        const number = format([plainAreaCode ?? parenthesizedAreaCode, prefix, lineNumber]);
+        return withCountryCode ? `+1 ${number}` : number;
     }
 
     function update() {
@@ -55,7 +57,8 @@
         const phoneFormat = phoneFormats[mode];
         const text = input.value;
         const trimmed = phoneFormat ? text.trim() : '';
-        result.value = phoneFormat ? formatPhone(trimmed, phoneFormat) : conversions[mode](text);
+        includeCountryCode.disabled = !phoneFormat;
+        result.value = phoneFormat ? formatPhone(trimmed, phoneFormat, includeCountryCode.checked) : conversions[mode](text);
         const invalid = trimmed.length > 0 && !result.value;
         input.setAttribute('aria-invalid', String(invalid));
         const message = invalid ? 'Enter one 10-digit number, with or without +1.' : '';
@@ -66,6 +69,7 @@
 
     input.addEventListener('input', update);
     modes.forEach(option => option.addEventListener('change', update));
+    includeCountryCode.addEventListener('change', update);
     copy.addEventListener('click', async () => {
         const text = result.value;
         status.textContent = '';

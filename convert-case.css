@@ -44,6 +44,9 @@
 .case-options label:hover span { background:#f0f4fa; }
 .case-options input:checked + span { border-color:#9eb7e8; background:#e5edfc; color:#214f9f; }
 .case-options input:focus-visible + span { outline:3px solid #3478ed; outline-offset:2px; }
+.case-prefix { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; margin-top:4px; font-size:13px; font-weight:600; cursor:pointer; }
+.case-prefix input { width:16px; height:16px; margin:0; accent-color:var(--blue); cursor:inherit; }
+.case-prefix:has(input:disabled) { color:var(--muted); cursor:default; }
 .case-result-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
 #copyResult { min-height:36px; border-color:var(--blue); background:var(--blue); color:#fff; font-size:13px; }
 #copyResult:hover:not(:disabled) { border-color:#1c489f; background:#1c489f; }
