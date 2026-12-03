@@ -59,15 +59,20 @@
         return
     }
 
-    Write-Host "Shared mailbox: $mailboxId"
-    Write-Host "Delegate: $($principal.PrimarySmtpAddress)"
-    Write-Host "Direct FullAccess grant found: $($existing.Count -gt 0)"
-    Write-Host "Requested automapping: $autoMapping"
-    Write-Host "Existing Send As grant found: $($sendAs.Count -gt 0)"
-    Write-Host 'Requested permissions: FullAccess and Send As'
-    Write-Warning 'Removing an existing grant briefly interrupts access. Outlook changes may take time to appear.'
-    $answer = Read-Host 'Type Y to apply this change'
-    if ($answer -cne 'Y') { Write-Host 'Cancelled; no changes made.'; return }
+    $autoMappingLabel = if ($autoMapping) { 'On' } else { 'Off' }
+    $fullAccessAction = if ($existing.Count -gt 0) { 'Reapply existing grant' } else { 'Grant access' }
+    $sendAsAction = if ($sendAs.Count -gt 0) { 'Keep existing grant' } else { 'Grant access' }
+    Write-Host 'Planned mailbox changes'
+    Write-Host "  Mailbox:       $mailboxId"
+    Write-Host "  Delegate:      $($principal.PrimarySmtpAddress)"
+    Write-Host "  Full Access:   $fullAccessAction"
+    Write-Host "  Send As:       $sendAsAction"
+    Write-Host "  Automapping:   $autoMappingLabel"
+    if ($existing.Count -gt 0) {
+        Write-Warning 'Reapplying Full Access can briefly interrupt mailbox access.'
+    }
+    $answer = Read-Host 'Apply these changes? Enter Y or y'
+    if ($answer -ne 'Y') { Write-Host 'Cancelled. No changes made.'; return }
 
     $removed = $false
     try {
@@ -97,16 +102,31 @@
         $verified = @(Get-MailboxPermission -Identity $mailboxId -User $delegate -ErrorAction Stop | Where-Object {
             -not $_.IsInherited -and -not $_.Deny -and $_.AccessRights -contains 'FullAccess'
         })
-        if ($verified.Count -eq 0) { throw 'No direct allowed FullAccess grant was returned.' }
         $verifiedSendAs = @(Get-RecipientPermission -Identity $mailboxId -Trustee $delegate -ErrorAction Stop | Where-Object {
             $_.AccessRights -contains 'SendAs' -and $_.AccessControlType -eq 'Allow'
         })
-        if ($verifiedSendAs.Count -eq 0) { throw 'No allowed Send As grant was returned.' }
-        Write-Host 'Verified: direct allowed FullAccess and Send As are present.' -ForegroundColor Green
-        Write-Host 'The permission output does not show AutoMapping. Confirm Outlook behavior after propagation.'
     } catch {
-        Write-Warning "The change ran, but verification did not confirm FullAccess and Send As: $($_.Exception.Message)"
+        Write-Warning "The changes were submitted, but the Exchange permission check failed: $($_.Exception.Message)"
+        return
     }
+
+    $missing = @()
+    if ($verified.Count -eq 0) { $missing += 'Full Access' }
+    if ($verifiedSendAs.Count -eq 0) { $missing += 'Send As' }
+    if ($missing.Count -gt 0) {
+        Write-Warning "Exchange did not return an allowed grant for: $($missing -join ', '). Check permissions in Exchange Online."
+        return
+    }
+
+    $fullAccessResult = if ($removed) { 'reapplied' } else { 'added' }
+    $sendAsResult = if ($sendAs.Count -gt 0) { 'existing grant kept' } else { 'added' }
+    Write-Host ''
+    Write-Host 'SUCCESS - Mailbox permissions verified in Exchange Online' -ForegroundColor Green
+    Write-Host "  Mailbox:       $mailboxId" -ForegroundColor Green
+    Write-Host "  Delegate:      $($principal.PrimarySmtpAddress)" -ForegroundColor Green
+    Write-Host "  Full Access:   Verified ($fullAccessResult)" -ForegroundColor Green
+    Write-Host "  Send As:       Verified ($sendAsResult)" -ForegroundColor Green
+    Write-Host "  Automapping:   Requested $autoMappingLabel"
 }`;
       }
       function update() {
