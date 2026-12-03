@@ -14,12 +14,11 @@
         return local.length <= 64 && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..') && domain.length <= 253 && domain.split('.').every(label => label.length <= 63 && /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label));
       }
       function psQuote(value) { return "'" + value.replaceAll("'", "''") + "'"; }
-      function setHint(input, hintId, value) {
+      function showError(input, hintId, message) {
         const hint = $(hintId);
-        const invalid = value !== '' && !validEmail(value);
-        input.setAttribute('aria-invalid', String(invalid));
-        hint.classList.toggle('error', invalid);
-        hint.textContent = invalid ? 'Enter a valid email address, such as alex@contoso.com.' : input === mailboxInput ? 'Enter the shared mailbox’s SMTP address.' : 'Enter the individual user receiving FullAccess and Send As.';
+        input.setAttribute('aria-invalid', String(!!message));
+        hint.textContent = message;
+        hint.hidden = !message;
       }
       function buildChange(mailbox, delegate, auto) {
         const autoLiteral = auto ? '$true' : '$false';
@@ -112,25 +111,21 @@
       }
       function update() {
         const mailbox = mailboxInput.value.trim();
-        const webLink = validEmail(mailbox) ? 'https://outlook.office.com/mail/' + encodeURIComponent(mailbox).replace(/'/g, '%27').replace(/%40/g, '@') + '/' : '';
+        const mailboxValid = validEmail(mailbox);
+        const webLink = mailboxValid ? 'https://outlook.office.com/mail/' + encodeURIComponent(mailbox).replace(/'/g, '%27').replace(/%40/g, '@') + '/' : '';
         $('mailbox-web-link').value = webLink;
         $('copy-mailbox-link').disabled = !webLink;
         const delegate = delegateInput.value.trim();
         const auto = document.querySelector('input[name="automapping"]:checked').value === 'true';
-        setHint(mailboxInput, 'mailbox-hint', mailbox);
-        setHint(delegateInput, 'delegate-hint', delegate);
-        $('summary-mailbox').textContent = mailbox || 'Waiting for address';
-        $('summary-delegate').textContent = delegate || 'Waiting for address';
-        $('summary-action').textContent = 'FullAccess + Send As; automapping ' + (auto ? 'on' : 'off');
-        $('choice-note').textContent = auto ? 'On allows Outlook to add this mailbox to the delegate’s profile automatically.' : 'Off keeps the mailbox out of automatic Outlook profile loading.';
-        const ready = validEmail(mailbox) && validEmail(delegate) && mailbox.toLowerCase() !== delegate.toLowerCase();
-        if (mailbox && delegate && mailbox.toLowerCase() === delegate.toLowerCase()) {
-          $('delegate-hint').textContent = 'The delegate must be different from the shared mailbox.';
-          $('delegate-hint').classList.add('error');
-          delegateInput.setAttribute('aria-invalid', 'true');
-        }
+        const delegateValid = validEmail(delegate);
+        const sameAddress = mailboxValid && delegateValid && mailbox.toLowerCase() === delegate.toLowerCase();
+        showError(mailboxInput, 'mailbox-hint', mailbox && !mailboxValid ? 'Enter a valid mailbox email.' : '');
+        let delegateError = delegate && !delegateValid ? 'Enter a valid delegate email.' : '';
+        if (sameAddress) delegateError = 'Use a different email from the shared mailbox.';
+        showError(delegateInput, 'delegate-hint', delegateError);
+        const ready = mailboxValid && delegateValid && !sameAddress;
         changeCode = ready ? buildChange(mailbox, delegate, auto) : '';
-        $('change-code').textContent = changeCode || 'Enter valid, different mailbox and delegate emails to generate the script.';
+        $('change-code').textContent = changeCode || 'Enter valid mailbox and delegate emails to see the script.';
         $('change-code').classList.toggle('empty', !ready);
         $('copy-change').disabled = !ready;
         $('copy-all').disabled = !ready;
@@ -142,7 +137,7 @@
         clearTimeout(statusTimer);
         statusTimer = setTimeout(() => status.classList.remove('show'), 3300);
       }
-      async function copy(text, label) {
+      async function copy(text, label, preview) {
         try {
           if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
           else {
@@ -158,6 +153,7 @@
           }
           announce(label + ' copied to clipboard.');
         } catch {
+          if (preview) preview.open = true;
           announce('Copy was blocked. Select the text and copy it manually.');
         }
       }
@@ -171,6 +167,6 @@
       document.querySelectorAll('input[name="automapping"]').forEach(input => input.addEventListener('change', update));
       $('copy-connect').addEventListener('click', () => copy(connectCode, 'Connection script'));
       $('copy-change').addEventListener('click', () => changeCode && copy(changeCode, 'Change script'));
-      $('copy-all').addEventListener('click', () => changeCode && copy(connectCode + '\n\n' + changeCode, 'Entire script'));
+      $('copy-all').addEventListener('click', () => changeCode && copy(connectCode + '\n\n' + changeCode, 'Script', $('script-preview')));
       update();
     })();

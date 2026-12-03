@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
-  <link rel="stylesheet" href="mailbox.css?v=010eacdd55ea">
+  <link rel="stylesheet" href="mailbox.css?v=99a5e24c64b7">
   <script src="commands.js?v=1d3e3747048d" defer></script>
   <script src="library-navigation.js?v=d9a0b11350da" defer></script>
-  <script src="mailbox.js?v=cca514e1a67f" defer></script>
+  <script src="mailbox.js?v=e7d12b49e24c" defer></script>
 </head>
 <body class="mailbox-page tool-page">
   <a class="skip-link" href="#mailboxTool">Skip to mailbox tool</a>
@@ -24,35 +24,80 @@
       <p class="catalog-summary" id="catalogSummary"></p>
     </header>
     <div class="workspace">
-      <aside class="sidebar" aria-label="Library navigation"><p class="nav-label">LIBRARY</p><nav id="filters" aria-label="Command categories"></nav><a class="library-tool-link" href="shared-mailbox-automapping.html" aria-current="page">Shared mailbox</a><a class="library-tool-link" href="convert-case.html">Convert Case</a><a class="library-favorites-link" href="index.html#favorites">☆ Favorites</a><p class="sidebar-help">Build and copy a script.<br>Run it in Exchange Online PowerShell.</p></aside>
+      <aside class="sidebar" aria-label="Library navigation"><p class="nav-label">LIBRARY</p><nav id="filters" aria-label="Command categories"></nav><a class="library-tool-link" href="shared-mailbox-automapping.html" aria-current="page">Shared mailbox</a><a class="library-tool-link" href="convert-case.html">Convert Case</a><a class="library-favorites-link" href="index.html#favorites">☆ Favorites</a></aside>
       <main class="library mailbox-tool" id="mailboxTool" tabindex="-1">
         <label class="mobile-category tool-category" for="toolCategory">Library<select id="toolCategory"></select></label>
 
-    <div class="intro"><h1 class="tool-title">Shared mailbox automapping</h1><p>Build a reviewable Exchange Online PowerShell script for one shared mailbox and one delegate. Grant FullAccess and Send As, and choose whether Outlook should add the mailbox automatically.</p></div>
-    <div class="mailbox-workspace">
-      <section class="panel form-panel" aria-labelledby="details-title">
-        <header><h2 id="details-title">Access details</h2><p class="sub">Both addresses stay in this browser page.</p></header>
-        <div class="field"><label class="field-label" for="mailbox">Shared mailbox email</label><input class="text-input" id="mailbox" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="helpdesk@contoso.com" aria-describedby="mailbox-hint" required><p class="hint" id="mailbox-hint">Enter the shared mailbox’s SMTP address.</p></div>
-        <div class="field"><label class="field-label" for="delegate">Delegate user email</label><input class="text-input" id="delegate" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="alex@contoso.com" aria-describedby="delegate-hint" required><p class="hint" id="delegate-hint">Enter the individual user receiving FullAccess and Send As.</p></div>
-        <fieldset><legend>Outlook automapping</legend><div class="segmented"><label><input type="radio" name="automapping" value="false" checked><span>Off</span></label><label><input type="radio" name="automapping" value="true"><span>On</span></label></div><p class="choice-note" id="choice-note">Off keeps the mailbox out of automatic Outlook profile loading.</p></fieldset>
-        <div class="mailbox-link">
-          <label class="field-label" for="mailbox-web-link">Shared mailbox web link</label>
-          <input class="text-input" id="mailbox-web-link" type="text" readonly placeholder="Enter a shared mailbox email above" aria-describedby="mailbox-link-hint" spellcheck="false">
-          <button class="button" id="copy-mailbox-link" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 3 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" stroke-linecap="round"/></svg>Copy mailbox link</button>
-          <p class="hint" id="mailbox-link-hint">Send this link to the user. They sign in with their own work account and must already have access to the mailbox. The link does not grant access.</p>
+        <div class="mailbox-workflow">
+          <header class="mailbox-intro">
+            <h1 class="tool-title">Shared mailbox automapping</h1>
+            <p>Build an Exchange Online script to grant Full Access and Send As.</p>
+          </header>
+
+          <div class="mailbox-addresses">
+            <div>
+              <label class="field-label" for="mailbox">Shared mailbox email</label>
+              <input class="text-input" id="mailbox" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="helpdesk@contoso.com" aria-describedby="mailbox-hint" required>
+              <p class="field-error" id="mailbox-hint" hidden></p>
+            </div>
+            <div>
+              <label class="field-label" for="delegate">Delegate email</label>
+              <input class="text-input" id="delegate" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="alex@contoso.com" aria-describedby="delegate-hint" required>
+              <p class="field-error" id="delegate-hint" hidden></p>
+            </div>
+          </div>
+
+          <div class="mailbox-actions">
+            <fieldset>
+              <legend>Outlook automapping</legend>
+              <div class="segmented">
+                <label><input type="radio" name="automapping" value="false" checked><span>Off</span></label>
+                <label><input type="radio" name="automapping" value="true"><span>On</span></label>
+              </div>
+            </fieldset>
+            <button class="button primary" id="copy-all" type="button" aria-describedby="run-note" disabled>Copy script</button>
+          </div>
+          <p id="run-note" class="sub">Review and run in Exchange Online PowerShell.</p>
+          <p class="caution" role="note"><strong>Access may briefly drop</strong> while the script reapplies existing Full Access. Outlook updates may take time.</p>
+
+          <div class="mailbox-extras">
+            <details id="script-preview">
+              <summary>Script preview and separate steps</summary>
+              <div class="detail-content">
+                <div class="script-step">
+                  <div class="script-head">
+                    <h2>1. Connect to Exchange Online</h2>
+                    <button class="button" id="copy-connect" type="button">Copy connection</button>
+                  </div>
+                  <pre id="connect-code" tabindex="0" aria-label="Connection script"></pre>
+                </div>
+                <div class="script-step">
+                  <div class="script-head">
+                    <h2>2. Apply mailbox permissions</h2>
+                    <button class="button" id="copy-change" type="button" disabled>Copy change</button>
+                  </div>
+                  <pre id="change-code" tabindex="0" aria-label="Permission change script">Enter both email addresses to see the script.</pre>
+                </div>
+                <p class="sub script-notes">Requires ExchangeOnlineManagement. The script checks existing permissions, asks for confirmation, and verifies Full Access and Send As. Check automapping in Outlook after changes take effect.</p>
+                <p class="sub script-notes">Group access and Send on Behalf are outside this script’s scope.</p>
+                <p class="sub script-notes"><a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/add-mailboxpermission?view=exchange-ps" target="_blank" rel="noopener noreferrer">Automapping documentation</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/add-recipientpermission" target="_blank" rel="noopener noreferrer">Send As documentation</a></p>
+              </div>
+            </details>
+
+            <details>
+              <summary>Outlook web link</summary>
+              <div class="detail-content">
+                <label class="sr-only" for="mailbox-web-link">Shared mailbox web link</label>
+                <div class="mailbox-link">
+                  <input class="text-input" id="mailbox-web-link" type="text" readonly placeholder="Enter the mailbox email above" aria-describedby="mailbox-link-hint" spellcheck="false">
+                  <button class="button" id="copy-mailbox-link" type="button" disabled>Copy link</button>
+                </div>
+                <p class="sub" id="mailbox-link-hint">The recipient signs in with their work account and needs existing mailbox access.</p>
+              </div>
+            </details>
+          </div>
         </div>
-        <div class="summary" aria-live="polite"><p class="summary-title">Change preview</p><dl><div><dt>Mailbox</dt><dd id="summary-mailbox">Waiting for address</dd></div><div><dt>Delegate</dt><dd id="summary-delegate">Waiting for address</dd></div><div><dt>Action</dt><dd id="summary-action">FullAccess + Send As; automapping off</dd></div></dl></div>
-      </section>
-      <section class="outputs" aria-labelledby="scripts-title">
-        <div class="caution" role="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5m0 4h.01" stroke-linecap="round"/></svg><div><strong>Plan for a brief access interruption</strong><p>If a direct FullAccess grant exists, changing automapping removes it before re-adding it. Mailbox access and Outlook’s Autodiscover changes may take time to propagate. Run during an appropriate support window.</p></div></div>
-        <div class="outputs-heading"><div><h2 id="scripts-title">PowerShell scripts</h2><p>Copy the connection step first, then review and run the change.</p></div><div class="actions"><button class="button primary" id="copy-all" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4" stroke-linecap="round"/></svg>Copy entire script</button></div></div>
-        <article class="panel script-panel" aria-labelledby="connect-title"><div class="script-head"><div class="script-heading"><span class="step" aria-hidden="true">1</span><div><h3 id="connect-title">Connect to Exchange Online</h3><p>Run in a PowerShell session with the Exchange Online module.</p></div></div><button class="button" id="copy-connect" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4" stroke-linecap="round"/></svg>Copy connection</button></div><pre id="connect-code" tabindex="0"></pre></article>
-        <article class="panel script-panel" aria-labelledby="change-title"><div class="script-head"><div class="script-heading"><span class="step" aria-hidden="true">2</span><div><h3 id="change-title">Configure FullAccess and Send As</h3><p>Preflight checks, confirmation, change, and verification.</p></div></div><button class="button" id="copy-change" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4" stroke-linecap="round"/></svg>Copy change</button></div><pre id="change-code" class="empty" tabindex="0">Enter valid mailbox and delegate emails to generate the script.</pre></article>
-        <div class="explainer"><h2>What the script does</h2><ol><li>Checks that the target is a shared mailbox and the delegate is an individual mailbox user or mail user.</li><li>Reads the delegate’s direct, allowed FullAccess permission. Also checks Send As permissions. It stops if either permission lookup fails or a conflicting deny exists.</li><li>Shows the resolved identities and asks for a <strong>Y</strong> before any change. If a direct grant exists, it removes that grant, then adds FullAccess with the selected automapping value. Otherwise it adds the grant. It also grants Send As if an allowed grant is not already present.</li><li>Verifies the resulting FullAccess and Send As permissions. Exchange does not expose the automapping flag in this permission output, so verify Outlook behavior after propagation.</li></ol></div>
-        <p class="foot">Group-based access is not changed. This script configures FullAccess and Send As; it does not grant Send on behalf. <a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/add-mailboxpermission?view=exchange-ps" target="_blank" rel="noopener noreferrer">Microsoft’s automapping guidance</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/add-recipientpermission" target="_blank" rel="noopener noreferrer">Send As documentation</a></p>
-      </section>
-    </div>
-  
+
         <noscript><p>Enable JavaScript to generate and copy the mailbox scripts.</p></noscript>
       </main>
     </div>
