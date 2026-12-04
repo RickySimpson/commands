@@ -44,6 +44,15 @@
 .case-options label:hover span { background:#f0f4fa; }
 .case-options input:checked + span { border-color:#9eb7e8; background:#e5edfc; color:#214f9f; }
 .case-options input:focus-visible + span { outline:3px solid #3478ed; outline-offset:2px; }
+.case-phone-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.case-phone-options span {
+    min-height:44px;
+    padding-inline:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:600;
+    white-space:nowrap;
+}
+.case-phone-options input:checked + span { border-color:var(--blue); }
 .case-prefix { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; margin-top:4px; font-size:13px; font-weight:600; cursor:pointer; }
 .case-prefix input { width:16px; height:16px; margin:0; accent-color:var(--blue); cursor:inherit; }
 .case-prefix:has(input:disabled) { color:var(--muted); cursor:default; }
@@ -52,6 +61,10 @@
 #copyResult:hover:not(:disabled) { border-color:#1c489f; background:#1c489f; }
 #copyResult:disabled { border-color:var(--border); background:#f5f6f8; color:var(--muted); cursor:default; }
 .case-status { min-height:1.5em; margin:8px 0 0; color:#214f9f; font-size:13px; }
+
+@media(max-width:780px) {
+    .case-phone-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 
 @media(max-width:700px) {
     .case-tool .mobile-category { margin:0 0 20px; }

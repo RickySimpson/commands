@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
-  <link rel="stylesheet" href="convert-case.css?v=f8508d7d1e79">
+  <link rel="stylesheet" href="convert-case.css?v=fa40073dfbdd">
   <script src="commands.js?v=a69aa88cb5ff" defer></script>
   <script src="library-navigation.js?v=d9a0b11350da" defer></script>
   <script src="convert-case.js?v=ffbf08e8cf62" defer></script>
@@ -52,11 +52,23 @@
               <label><input type="radio" name="textCase" value="words"><span>Capitalize Each Word</span></label>
             </div>
             <p class="case-label" id="phoneFormatLabel">Phone number (10 digits, optional +1)</p>
-            <div class="case-options" role="group" aria-labelledby="phoneFormatLabel">
-              <label><input type="radio" name="textCase" value="phone-periods"><span>Periods</span></label>
-              <label><input type="radio" name="textCase" value="phone-dashes"><span>Dashes</span></label>
-              <label><input type="radio" name="textCase" value="phone-parentheses"><span>Parentheses</span></label>
-              <label><input type="radio" name="textCase" value="phone-digits"><span>Digits only</span></label>
+            <div class="case-options case-phone-options" role="group" aria-labelledby="phoneFormatLabel">
+              <label>
+                <input type="radio" name="textCase" value="phone-periods" aria-label="702.555.0142 (periods)">
+                <span aria-hidden="true">702.555.0142</span>
+              </label>
+              <label>
+                <input type="radio" name="textCase" value="phone-dashes" aria-label="702-555-0142 (dashes)">
+                <span aria-hidden="true">702-555-0142</span>
+              </label>
+              <label>
+                <input type="radio" name="textCase" value="phone-parentheses" aria-label="(702) 555-0142 (parentheses)">
+                <span aria-hidden="true">(702) 555-0142</span>
+              </label>
+              <label>
+                <input type="radio" name="textCase" value="phone-digits" aria-label="7025550142 (digits only)">
+                <span aria-hidden="true">7025550142</span>
+              </label>
             </div>
             <label class="case-prefix"><input type="checkbox" id="includeCountryCode" disabled><span>Include +1 in result</span></label>
           </fieldset>
