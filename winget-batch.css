@@ -28,10 +28,17 @@
 #batchCopy:hover:not(:disabled) { background:#1c489f; }
 .batch-note,.batch-status { margin:12px 0 0; color:var(--muted); line-height:1.6; }
 .batch-status { min-height:1.6em; color:#214f9f; }
+.batch-setup { border-block:1px solid var(--border); }
+.batch-setup summary { padding:12px 2px; cursor:pointer; font-weight:700; }
+.batch-setup summary::marker { color:var(--blue); }
+.batch-setup summary:hover { color:var(--blue); }
+.batch-setup summary + .batch-note { margin-top:0; }
+.batch-setup-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 6px; font-weight:700; }
+.batch-setup textarea { min-height:0; resize:none; overflow-wrap:anywhere; }
 
 @media(max-width:900px) {
     .batch-workspace { grid-template-columns:minmax(0,1fr); gap:20px; }
     .batch-apps { max-height:15rem; }
     .batch-output { position:static; }
 }
-@media(max-width:700px) { .batch-intro h1 { font-size:22px; } .batch-actions button { min-height:44px; } }
+@media(max-width:700px) { .batch-intro h1 { font-size:22px; } .batch-actions button,.batch-setup-header button { min-height:44px; } }

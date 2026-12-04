@@ -46,18 +46,25 @@
         update();
         choices[0]?.checkbox.focus();
     });
-    copy.addEventListener('click', async () => {
-        const batch = preview.value;
-        status.textContent = '';
+    async function copyCommands(field, feedback, successMessage) {
+        const text = field.value;
+        feedback.textContent = '';
         try {
-            await navigator.clipboard.writeText(batch);
-            if (preview.value === batch) status.textContent = 'Commands copied.';
+            await navigator.clipboard.writeText(text);
+            if (field.value === text) feedback.textContent = successMessage;
         } catch {
-            if (preview.value !== batch) return;
-            preview.focus();
-            preview.select();
-            status.textContent = 'Clipboard unavailable. The commands are selected for manual copying.';
+            if (field.value !== text) return;
+            field.focus();
+            field.select();
+            feedback.textContent = 'Clipboard unavailable. The text is selected for manual copying.';
         }
+    }
+
+    copy.addEventListener('click', () => copyCommands(preview, status, 'Commands copied.'));
+    const setupStatus = document.getElementById('batchSetupStatus');
+    document.querySelectorAll('[data-copy-setup]').forEach(button => {
+        const command = document.getElementById(button.dataset.copySetup);
+        button.addEventListener('click', () => copyCommands(command, setupStatus, 'Setup command copied.'));
     });
 
     window.addEventListener('pageshow', update);
