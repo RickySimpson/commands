@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Select apps from the Winget command library, preview the install commands, and copy them as one batch.">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Winget Batch Install | Command Reference</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
+  <link rel="stylesheet" href="winget-batch.css?v=fc1ef843b0cd">
+  <script src="commands.js?v=1d3e3747048d" defer></script>
+  <script src="library-navigation.js?v=d9a0b11350da" defer></script>
+  <script src="winget-batch.js?v=3ed972d9bf34" defer></script>
+</head>
+<body class="tool-page">
+  <a class="skip-link" href="#wingetTool">Skip to Winget Batch Install</a>
+  <div class="container">
+    <header class="header">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><div><p class="eyebrow">RICKY'S TOOLKIT</p><a class="site-title" href="index.html">Command Reference</a></div></div>
+      <p class="catalog-summary" id="catalogSummary"></p>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Library navigation">
+        <p class="nav-label">LIBRARY</p>
+        <nav id="filters" aria-label="Command categories"></nav>
+        <a class="library-tool-link" href="shared-mailbox-automapping.html">Shared mailbox</a>
+        <a class="library-tool-link" href="convert-case.html">Convert Case</a>
+        <a class="library-tool-link" href="winget-batch-install.html" aria-current="page">Winget Batch Install</a>
+        <a class="library-favorites-link" href="index.html#favorites">☆ Favorites</a>
+      </aside>
+      <main class="library batch-tool" id="wingetTool" tabindex="-1">
+        <label class="mobile-category" for="toolCategory">Library<select id="toolCategory"></select></label>
+        <header class="batch-intro">
+          <h1>Winget Batch Install</h1>
+          <p>Select apps, then review and copy their install commands.</p>
+        </header>
+        <div class="batch-workspace">
+          <fieldset class="batch-picker">
+            <legend>Apps</legend>
+            <div class="batch-apps" id="batchApps"></div>
+          </fieldset>
+          <section class="batch-output" aria-labelledby="batchPreviewTitle">
+            <h2 id="batchPreviewTitle"><label for="batchCommands">Command preview</label></h2>
+            <textarea id="batchCommands" rows="7" readonly wrap="off" spellcheck="false" placeholder="Select an app to preview its command."></textarea>
+            <div class="batch-toolbar">
+              <span id="batchCount" role="status" aria-atomic="true">0 apps selected</span>
+              <div class="batch-actions">
+                <button type="button" id="batchClear" disabled>Clear selection</button>
+                <button type="button" id="batchCopy" disabled>Copy all commands</button>
+              </div>
+            </div>
+            <p class="batch-note">Run the copied commands in PowerShell or Command Prompt on a PC with Winget. <a href="index.html#category-winget">Winget setup</a></p>
+            <p class="batch-status" id="batchStatus" role="status" aria-atomic="true"></p>
+          </section>
+        </div>
+        <noscript><p>Enable JavaScript to select apps and copy Winget commands.</p></noscript>
+      </main>
+    </div>
+    <footer>Built for everyday IT work.</footer>
+  </div>
+</body>
+</html>
