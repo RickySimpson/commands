@@ -8,8 +8,7 @@
     const copy = document.getElementById('batchCopy');
     const status = document.getElementById('batchStatus');
 
-    const installs = commands.Winget.filter(entry => /^winget\s+install(?:\s|$)/i.test(entry.command));
-    const choices = installs.map(entry => {
+    const choices = wingetApps.map(entry => {
         const label = document.createElement('label');
         label.className = 'batch-app';
 

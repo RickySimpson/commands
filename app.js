@@ -54,7 +54,6 @@ async function copyText(text, success, control) {
 function badgesFor(item) {
     const text = item.command;
     const tags = [item.category === 'Command Prompt' ? 'Command Prompt' :
-        item.category === 'Winget' && text.startsWith('winget ') ? 'PowerShell / CMD' :
         item.category === 'Windows Repair' ? 'PowerShell / CMD' : 'PowerShell'];
     if (item.category === 'Windows Repair' || /^(Install-PackageProvider|Install-Module|Get-WindowsUpdate|Get-WUHistory)/.test(text) ||
         /^(Restart-Service|Test-ComputerSecureChannel|powercfg \/hibernate|ipconfig \/flushdns)/i.test(text)) tags.push('Run as administrator');
@@ -72,7 +71,6 @@ function docsFor(item) {
     if (item.docs) return item.docs;
     if (/^Add-AppxPackage/.test(item.command)) return 'https://learn.microsoft.com/en-us/powershell/module/appx/add-appxpackage';
     const pages = {
-        'Winget':'https://learn.microsoft.com/en-us/windows/package-manager/winget/',
         'Command Prompt':'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands',
         'Windows Repair':'https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image',
         'Windows Update':'https://www.powershellgallery.com/packages/PSWindowsUpdate',
@@ -225,6 +223,10 @@ $('resetFilters').addEventListener('click', () => {
     searchInput.focus();
 });
 function revealHash() {
+    if (location.hash === '#category-winget' || location.hash.startsWith('#winget-')) {
+        location.replace('winget-batch-install.html');
+        return;
+    }
     if (location.hash === '#favorites' || location.hash.startsWith('#category-')) {
         const category = Object.keys(commands).find(name => '#category-' + slug(name) === location.hash);
         if (!category && location.hash !== '#favorites') return;
