@@ -6,9 +6,16 @@
 .batch-workspace { display:grid; grid-template-columns:minmax(230px, 1fr) minmax(0, 1.5fr); gap:24px; max-width:1050px; align-items:start; }
 .batch-picker { min-width:0; padding:0; margin:0; border:0; }
 .batch-picker legend,.batch-output h2 { padding:0; margin:0 0 8px; font-size:14px; font-weight:800; }
-.batch-apps { max-height:33rem; overflow:auto; padding:2px; border:1px solid #c5cfdd; border-radius:6px; }
-.batch-app { display:flex; align-items:center; gap:10px; min-height:44px; padding:7px 11px; cursor:pointer; }
-.batch-app + .batch-app { border-top:1px solid var(--border); }
+.batch-apps { border:1px solid #c5cfdd; border-radius:6px; }
+.batch-category + .batch-category { border-top:1px solid var(--border); }
+.batch-category summary { min-height:44px; padding:12px; line-height:20px; font-weight:800; cursor:pointer; }
+.batch-category summary::marker { color:var(--blue); }
+.batch-category summary:hover,.batch-category[open] > summary { background:#f6f8fb; }
+.batch-category summary:focus-visible { outline:3px solid #3478ed; outline-offset:-3px; }
+.batch-category:first-child > summary { border-radius:5px 5px 0 0; }
+.batch-category:last-child:not([open]) > summary,.batch-category:last-child > .batch-app:last-child { border-radius:0 0 5px 5px; }
+.batch-category-count { float:right; margin-inline-start:8px; color:#214f9f; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+.batch-app { display:flex; align-items:center; gap:10px; min-height:44px; padding:7px 11px; border-top:1px solid var(--border); cursor:pointer; }
 .batch-app:hover { background:#f6f8fb; }
 .batch-app:has(input:checked) { background:#e5edfc; }
 .batch-app input { width:16px; height:16px; flex:none; margin:0; padding:0; accent-color:var(--blue); cursor:inherit; }
@@ -38,7 +45,6 @@
 
 @media(max-width:900px) {
     .batch-workspace { grid-template-columns:minmax(0,1fr); gap:20px; }
-    .batch-apps { max-height:15rem; }
     .batch-output { position:static; }
 }
 @media(max-width:700px) { .batch-intro h1 { font-size:22px; } .batch-actions button,.batch-setup-header button { min-height:44px; } }

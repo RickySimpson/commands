@@ -271,77 +271,116 @@ const commands = {
 const wingetApps = [
     {
         name: 'Install Adobe Acrobat Reader',
+        category: 'Everyday apps',
         command: 'winget install --id Adobe.Acrobat.Reader.64-bit -e',
         description: 'Install Adobe Acrobat Reader 64-bit'
     },
     {
         name: 'Install Zoom',
+        category: 'Meetings & chat',
         command: 'winget install --id Zoom.Zoom -e',
         description: 'Install Zoom desktop client'
     },
     {
         name: 'Install 7-Zip',
+        category: 'Everyday apps',
         command: 'winget install --id 7zip.7zip -e',
         description: 'Install 7-Zip file archiver'
     },
     {
         name: 'Install Google Chrome',
+        category: 'Everyday apps',
         command: 'winget install --id Google.Chrome -e',
         description: 'Install Google Chrome browser'
     },
     {
         name: 'Install Dell Command | Update',
+        category: 'IT & networking',
         command: 'winget install --id Dell.CommandUpdate.Universal -e',
         description: 'Install Dell Command | Update for driver and BIOS updates'
     },
     {
         name: 'Install .NET Runtime 8',
+        category: 'Editors & runtimes',
         command: 'winget install --id Microsoft.DotNet.Runtime.8 -e',
         description: 'Install Microsoft .NET 8 desktop/runtime components'
     },
     {
-        name: 'Install .NET Runtime 10',
-        command: 'winget install --id Microsoft.DotNet.Runtime.10 -e',
-        description: 'Install Microsoft .NET Runtime 10',
+        name: 'Install .NET Desktop Runtime 10',
+        category: 'Editors & runtimes',
+        command: 'winget install --id Microsoft.DotNet.DesktopRuntime.10 -e --source winget',
+        description: 'Install the Microsoft .NET 10 runtime for Windows desktop apps',
         docs: 'https://learn.microsoft.com/en-us/dotnet/core/install/windows#install-with-windows-package-manager-winget'
     },
     {
         name: 'Install Microsoft Teams',
+        category: 'Meetings & chat',
         command: 'winget install --id Microsoft.Teams -e',
         description: 'Install Microsoft Teams'
     },
     {
         name: 'Install VLC Media Player',
+        category: 'Everyday apps',
         command: 'winget install --id VideoLAN.VLC -e',
         description: 'Install VLC media player'
     },
     {
+        name: 'Install PowerToys',
+        category: 'Everyday apps',
+        command: 'winget install --id Microsoft.PowerToys -e --source winget',
+        description: 'Install Microsoft PowerToys for Windows productivity'
+    },
+    {
+        name: 'Install Everything',
+        category: 'Everyday apps',
+        command: 'winget install --id voidtools.Everything -e --source winget',
+        description: 'Install Everything to search for files and folders by name'
+    },
+    {
         name: 'Install Notepad++',
+        category: 'Editors & runtimes',
         command: 'winget install --id Notepad++.Notepad++ -e',
         description: 'Install Notepad++ text editor'
     },
     {
         name: 'Install Visual Studio Code',
+        category: 'Editors & runtimes',
         command: 'winget install --id Microsoft.VisualStudioCode -e',
         description: 'Install Visual Studio Code'
     },
     {
         name: 'Install PuTTY',
+        category: 'IT & networking',
         command: 'winget install --id PuTTY.PuTTY -e',
         description: 'Install PuTTY SSH and terminal client'
     },
     {
         name: 'Install FileZilla',
+        category: 'IT & networking',
         command: 'winget install --id TimKosse.FileZilla.Client -e',
         description: 'Install FileZilla FTP client'
     },
     {
+        name: 'Install Sysinternals Suite',
+        category: 'IT & networking',
+        command: 'winget install --id 9P7KNL5RWT25 -e --source msstore',
+        description: 'Install Microsoft Sysinternals troubleshooting utilities'
+    },
+    {
+        name: 'Install WizTree',
+        category: 'IT & networking',
+        command: 'winget install --id AntibodySoftware.WizTree -e --source winget',
+        description: 'Install WizTree to analyze disk space usage'
+    },
+    {
         name: 'Install WatchGuard VPN',
+        category: 'VPN clients',
         command: 'winget install --id WatchGuard.MobileVPNWithSSLClient -e',
         description: 'Install WatchGuard Mobile VPN'
     },
     {
         name: 'Install SonicWall NetExtender VPN',
+        category: 'VPN clients',
         command: 'winget install --id SonicWall.NetExtender -e',
         description: 'Install SonicWall NetExtender VPN client'
     }
