@@ -231,6 +231,12 @@ const commands = {
                     description: 'Install Microsoft .NET 8 desktop/runtime components'
                 },
                 {
+                    name: 'Install .NET Runtime 10',
+                    command: 'winget install --id Microsoft.DotNet.Runtime.10 -e',
+                    description: 'Install Microsoft .NET Runtime 10',
+                    docs: 'https://learn.microsoft.com/en-us/dotnet/core/install/windows#install-with-windows-package-manager-winget'
+                },
+                {
                     name: 'Install Microsoft Teams',
                     command: 'winget install --id Microsoft.Teams -e',
                     description: 'Install Microsoft Teams'
