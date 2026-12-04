@@ -11,10 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
-  <link rel="stylesheet" href="winget-batch.css?v=fe8c872be52f">
-  <script src="commands.js?v=91828e852885" defer></script>
+  <link rel="stylesheet" href="winget-batch.css?v=5b1eb2744cbb">
+  <script src="commands.js?v=920f8b3afc73" defer></script>
   <script src="library-navigation.js?v=d9a0b11350da" defer></script>
-  <script src="winget-batch.js?v=0ca5805b9fb4" defer></script>
+  <script src="winget-batch.js?v=ae443e96c915" defer></script>
 </head>
 <body class="tool-page">
   <a class="skip-link" href="#wingetTool">Skip to Winget Batch Install</a>
@@ -39,19 +39,22 @@
           <p>Select apps, then review and copy their install commands.</p>
         </header>
         <div class="batch-workspace">
-          <fieldset class="batch-picker">
-            <legend>Apps</legend>
+          <section class="batch-picker" aria-labelledby="batchAppsTitle">
+            <div class="batch-panel-heading">
+              <h2 id="batchAppsTitle">Apps</h2>
+              <a class="batch-preview-link" href="#batchPreviewTitle">Go to preview</a>
+            </div>
             <div class="batch-apps" id="batchApps"></div>
-          </fieldset>
+          </section>
           <section class="batch-output" aria-labelledby="batchPreviewTitle">
-            <h2 id="batchPreviewTitle"><label for="batchCommands">Command preview</label></h2>
-            <textarea id="batchCommands" rows="7" readonly wrap="off" spellcheck="false" placeholder="Select an app to preview its command."></textarea>
-            <div class="batch-toolbar">
+            <div class="batch-panel-heading">
+              <h2 id="batchPreviewTitle" tabindex="-1"><label for="batchCommands">Command preview</label></h2>
               <span id="batchCount" role="status" aria-atomic="true">0 apps selected</span>
-              <div class="batch-actions">
-                <button type="button" id="batchClear" disabled>Clear selection</button>
-                <button type="button" id="batchCopy" disabled>Copy all commands</button>
-              </div>
+            </div>
+            <textarea id="batchCommands" rows="7" readonly wrap="soft" spellcheck="false" placeholder="Select an app to preview its command."></textarea>
+            <div class="batch-actions">
+              <button type="button" id="batchClear" disabled>Clear selection</button>
+              <button type="button" id="batchCopy" disabled>Copy all commands</button>
             </div>
             <p class="batch-note">Run the copied commands in PowerShell or Command Prompt on a PC with Winget.</p>
             <p class="batch-status" id="batchStatus" role="status" aria-atomic="true"></p>
@@ -78,5 +81,102 @@
     </div>
     <footer>Built for everyday IT work.</footer>
   </div>
+  <svg class="batch-icon-definitions" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="acrobat" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#cc192b"/>
+      <path d="M6 16c2.8-1.6 8.3-3.6 11.2-2.8 1 .3 1.2 1.4 0 1.6-2.7.5-7.6-5.4-6-8.1.6-1 1.3-.4 1.2 1.1-.2 3-1.9 7.9-4.8 9.9-1.4 1-2.5-.3-1.6-1.7Z" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="zoom" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10.5" fill="#1264ea"/>
+      <rect x="5.5" y="8" width="8.7" height="8" rx="1.4" fill="#fff"/>
+      <path d="m15.2 10.3 3.1-1.8v7l-3.1-1.8z" fill="#fff"/>
+    </symbol>
+    <symbol id="7zip" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="20" height="14" rx="2.5" fill="#fbfcfe" stroke="#283343" stroke-width="1.4"/>
+      <path d="M6 9h4l-2.8 6m6-5h4.7l-4.7 5H18" fill="none" stroke="#283343" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="chrome" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10.5" fill="#1aa260"/>
+      <path d="M12 12 2.9 6.75a10.5 10.5 0 0 1 18.2 0Z" fill="#df4439"/>
+      <path d="M12 12 21.1 6.75A10.5 10.5 0 0 1 12 22.5Z" fill="#f8bf32"/>
+      <circle cx="12" cy="12" r="5.15" fill="#fff"/>
+      <circle cx="12" cy="12" r="4.15" fill="#2878dc"/>
+    </symbol>
+    <symbol id="dell" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10" fill="#e8f4fc" stroke="#0877b9" stroke-width="1.35"/>
+      <text x="12" y="14.3" fill="#086598" font-family="Arial,sans-serif" font-size="6.7" font-weight="700" text-anchor="middle">DELL</text>
+    </symbol>
+    <symbol id="dotnet" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#5826bd"/>
+      <text x="12" y="14.6" fill="#fff" font-family="Arial,sans-serif" font-size="7.6" font-weight="700" text-anchor="middle">.NET</text>
+    </symbol>
+    <symbol id="teams" viewBox="0 0 24 24">
+      <circle cx="14.5" cy="6" r="3" fill="#7d79d8"/>
+      <circle cx="20" cy="8" r="2.05" fill="#6364c4"/>
+      <path d="M17.7 11h4.6v4.2a2.4 2.4 0 0 1-4.8 0z" fill="#6364c4"/>
+      <path d="M10 10h8.7v6.2a4.35 4.35 0 0 1-8.7 0z" fill="#918ce3"/>
+      <rect x="2" y="7.4" width="11.6" height="11.6" rx="2.4" fill="#5148b6"/>
+      <path d="M5.1 11h5.3m-2.65 0v4.9" fill="none" stroke="#fff" stroke-width="1.55" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="vlc" viewBox="0 0 24 24">
+      <path d="M3.6 17.1 2 20.1l2 1.2h16l2-1.2-1.6-3z" fill="#eb730f"/>
+      <path d="m10.4 3.4-5.1 14c-.25.7 3 1.5 6.7 1.5s7-.8 6.7-1.5l-5.1-14c-.5-1.4-2.7-1.4-3.2 0Z" fill="#fb8d24"/>
+      <path d="M9.4 6.2c1.5.7 3.7.7 5.2 0l1.1 3.1c-2.3 1.1-5.1 1.1-7.4 0zm-2.3 6.3a14.4 14.4 0 0 0 9.8 0l1.1 3a16.2 16.2 0 0 1-12 0z" fill="#fff4e9"/>
+    </symbol>
+    <symbol id="powertoys" viewBox="0 0 24 24">
+      <rect x="2" y="3.5" width="20" height="17" rx="3" fill="#242b3b"/>
+      <path d="M6 9h2.6v7.5H6z" fill="#44b6e5"/>
+      <path d="M9.1 7.5h2.6v9H9.1z" fill="#67c896"/>
+      <path d="M12.2 10.7h2.6v5.8h-2.6z" fill="#ffc853"/>
+      <path d="M15.3 8.8H18v7.7h-2.7z" fill="#f1748a"/>
+    </symbol>
+    <symbol id="everything" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#ffefd7"/>
+      <circle cx="10.4" cy="10.4" r="4.8" fill="#fffaf1" stroke="#a95309" stroke-width="1.8"/>
+      <path d="m14 14 3.9 3.9" stroke="#a95309" stroke-width="2.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="notepad" viewBox="0 0 24 24">
+      <path d="M4.5 5.2h11a1.5 1.5 0 0 1 1.5 1.5v12.8a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 19.5V6.7a1.5 1.5 0 0 1 1.5-1.5Z" fill="#e8f4d9" stroke="#487735" stroke-width="1.3"/>
+      <path d="M6.5 4v3m3.5-3v3m3.5-3v3m-7 4h5.5m-5.5 3h4.5m-4.5 3h3.2" stroke="#487735" stroke-width="1.15" stroke-linecap="round"/>
+      <path d="m12 16 1.2-3.2 5.6-6a1.45 1.45 0 0 1 2.1 2l-5.7 6z" fill="#438257" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="vscode" viewBox="0 0 24 24">
+      <path d="M16.6 2.6 8.1 10 4.4 7.1a1 1 0 0 0-1.4.1L1.9 8.3a.95.95 0 0 0 0 1.35L5.4 13l-3.5 3.3a1 1 0 0 0 0 1.4l1.1 1a1 1 0 0 0 1.4.1l3.7-2.9 8.5 6.5 4.5-2.1c.55-.25.9-.8.9-1.4V6.1c0-.6-.35-1.15-.9-1.4zm0 5.5v9.6l-5.9-4.8z" fill="#127fc4"/>
+      <path d="m16.6 2.6 4.5 2.1c.55.25.9.8.9 1.4v12.8c0 .6-.35 1.15-.9 1.4l-4.5 2.1z" fill="#249ada"/>
+    </symbol>
+    <symbol id="putty" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="15" rx="3" fill="#dceaf9" stroke="#3d5f88" stroke-width="1.3"/>
+      <path d="M8.5 21h7m-3.5-3v3" stroke="#3d5f88" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="m13 5.2-4.2 5.9h3l-.8 4.2 4.2-6h-3z" fill="#b36b10"/>
+    </symbol>
+    <symbol id="filezilla" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#a5232a"/>
+      <path d="M7 16V8h5.2M7 11.5h3.5m2.5.5h4.2L13 16h4.4" fill="none" stroke="#fff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sysinternals" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="17" rx="3.5" fill="#254278"/>
+      <path d="M5.5 12h3l2-4.4 3 8 2-3.6h3" fill="none" stroke="#a8e6ff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="wiztree" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#e2f2ec"/>
+      <path d="M5.1 5.1h7.8v13.8H5.1z" fill="#128375"/>
+      <path d="M14.3 5.1h4.6v6.5h-4.6z" fill="#4594bd"/>
+      <path d="M14.3 13h4.6v5.9h-4.6z" fill="#e6a138"/>
+    </symbol>
+    <symbol id="watchguard" viewBox="0 0 24 24">
+      <path d="M12 2.5c2.7 1.8 5.1 2.4 8 2.8v6.3c0 4.4-3.2 7.3-8 9.9-4.8-2.6-8-5.5-8-9.9V5.3c2.9-.4 5.3-1 8-2.8Z" fill="#c12a3a"/>
+      <path d="m7.5 9 1.9 6 2.6-4 2.6 4 1.9-6" fill="none" stroke="#fff" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sonicwall" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#303b4d"/>
+      <rect x="8" y="11" width="8" height="6" rx="1.4" fill="#fff"/>
+      <path d="M9.5 11V9.3a2.5 2.5 0 0 1 5 0V11" fill="none" stroke="#fff" stroke-width="1.4"/>
+      <path d="M4.5 15.5c4.3.45 8.8-.7 15-5.7" fill="none" stroke="#f7a64b" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="package" viewBox="0 0 24 24">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#e7eef7"/>
+      <path d="m12 5.5 6 3.25v6.5l-6 3.25-6-3.25v-6.5zm0 6.5 6-3.25M12 12 6 8.75M12 12v6.5" fill="none" stroke="#3e5e89" stroke-width="1.35" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
 </body>
 </html>

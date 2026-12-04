@@ -8,19 +8,25 @@
     const copy = document.getElementById('batchCopy');
     const status = document.getElementById('batchStatus');
     const categories = new Map();
+    const categoryOrder = ['Everyday apps', 'Editors & runtimes', 'IT & networking', 'Meetings & chat', 'VPN clients'];
+    const svgNamespace = 'http://www.w3.org/2000/svg';
 
     function createCategory(name) {
-        const panel = document.createElement('details');
+        const panel = document.createElement('div');
         panel.className = 'batch-category';
-        panel.open = categories.size === 0;
+        panel.setAttribute('role', 'group');
 
-        const summary = document.createElement('summary');
+        const heading = document.createElement('h3');
+        heading.id = `batchCategory-${categories.size + 1}`;
+        heading.textContent = name;
+        panel.setAttribute('aria-labelledby', heading.id);
         const selectionCount = document.createElement('span');
         selectionCount.className = 'batch-category-count';
         selectionCount.hidden = true;
-        summary.append(name, selectionCount);
-        panel.append(summary);
-        appList.append(panel);
+        const header = document.createElement('div');
+        header.className = 'batch-category-heading';
+        header.append(heading, selectionCount);
+        panel.append(header);
         return { panel, selectionCount };
     }
 
@@ -32,23 +38,26 @@
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
-        const info = document.createElement('span');
-        const name = document.createElement('strong');
+        const icon = document.createElementNS(svgNamespace, 'svg');
+        icon.setAttribute('class', 'batch-app-icon');
+        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.setAttribute('focusable', 'false');
+        const artwork = document.createElementNS(svgNamespace, 'use');
+        artwork.setAttribute('href', `#${entry.icon || 'package'}`);
+        icon.append(artwork);
+
+        const name = document.createElement('span');
         name.textContent = entry.name.replace(/^Install\s+/i, '');
-        info.append(name);
-
-        const packageId = entry.command.match(/\s--id\s+(\S+)/i)?.[1];
-        if (packageId) {
-            const code = document.createElement('code');
-            code.textContent = packageId;
-            code.setAttribute('aria-hidden', 'true');
-            info.append(code);
-        }
-
-        label.append(checkbox, info);
+        label.append(checkbox, icon, name);
         panel.append(label);
         return { checkbox, command: entry.command };
     });
+
+    for (const name of new Set([...categoryOrder, ...categories.keys()])) {
+        const category = categories.get(name);
+        if (category) appList.append(category.panel);
+    }
 
     function update() {
         const selected = choices.filter(choice => choice.checkbox.checked);
@@ -67,7 +76,7 @@
     clear.addEventListener('click', () => {
         choices.forEach(choice => { choice.checkbox.checked = false; });
         update();
-        appList.querySelector('summary')?.focus();
+        appList.querySelector('input')?.focus();
     });
     async function copyCommands(field, feedback, successMessage) {
         const text = field.value;
