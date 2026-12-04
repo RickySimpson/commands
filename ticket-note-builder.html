@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Write and copy an IT support ticket note with the issue, work performed, verification, and next steps.">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Ticket Note Builder | Command Reference</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
+  <link rel="stylesheet" href="ticket-note.css?v=f4e6e41edfa0">
+  <script src="commands.js?v=a69aa88cb5ff" defer></script>
+  <script src="library-navigation.js?v=d9a0b11350da" defer></script>
+  <script src="ticket-note.js?v=b0f0b57fcc66" defer></script>
+</head>
+<body class="tool-page">
+  <a class="skip-link" href="#ticketTool">Skip to Ticket Note Builder</a>
+  <div class="container">
+    <header class="header">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><div><p class="eyebrow">RICKY'S TOOLKIT</p><a class="site-title" href="index.html">Command Reference</a></div></div>
+      <p class="catalog-summary" id="catalogSummary"></p>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Library navigation">
+        <p class="nav-label">LIBRARY</p>
+        <nav id="filters" aria-label="Command categories"></nav>
+        <a class="library-tool-link" href="shared-mailbox-automapping.html">Shared mailbox</a>
+        <a class="library-tool-link" href="convert-case.html">Convert Case</a>
+        <a class="library-tool-link" href="winget-batch-install.html">Winget Batch Install</a>
+        <a class="library-tool-link" href="ticket-note-builder.html" aria-current="page">Ticket Note Builder</a>
+        <a class="library-favorites-link" href="index.html#favorites">☆ Favorites</a>
+      </aside>
+      <main class="library ticket-tool" id="ticketTool" tabindex="-1">
+        <label class="mobile-category" for="toolCategory">Library<select id="toolCategory"></select></label>
+        <header class="ticket-intro">
+          <h1>Ticket Note Builder</h1>
+          <p>Fill in what applies. Your note stays in this browser.</p>
+        </header>
+        <div class="ticket-workspace">
+          <div class="ticket-fields" id="ticketFields">
+            <div>
+              <label for="ticketIssue">Issue</label>
+              <textarea id="ticketIssue" rows="3" placeholder="What did the user report?" autocomplete="off"></textarea>
+            </div>
+            <div>
+              <label for="ticketWork">Work performed</label>
+              <textarea id="ticketWork" rows="3" placeholder="What did you check or change?" autocomplete="off"></textarea>
+            </div>
+            <div>
+              <label for="ticketVerification">Verification</label>
+              <textarea id="ticketVerification" rows="3" placeholder="What did you test, and what was the result?" autocomplete="off"></textarea>
+            </div>
+            <div>
+              <label for="ticketNext">Next steps</label>
+              <textarea id="ticketNext" rows="3" placeholder="What’s pending, and who owns it?" autocomplete="off"></textarea>
+            </div>
+          </div>
+          <section class="ticket-output" aria-labelledby="ticketPreviewLabel">
+            <div class="ticket-output-header">
+              <h2><label id="ticketPreviewLabel" for="ticketPreview">Note preview</label></h2>
+              <button type="button" id="ticketCopy" disabled>Copy note</button>
+            </div>
+            <textarea id="ticketPreview" rows="14" readonly placeholder="Your formatted note appears here."></textarea>
+            <p class="ticket-status" id="ticketStatus" role="status" aria-atomic="true"></p>
+          </section>
+        </div>
+        <noscript><p>Enable JavaScript to build and copy a ticket note.</p></noscript>
+      </main>
+    </div>
+    <footer>Built for everyday IT work.</footer>
+  </div>
+</body>
+</html>
