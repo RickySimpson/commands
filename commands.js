@@ -305,13 +305,6 @@ const wingetApps = [
         description: 'Install Dell Command | Update for driver and BIOS updates'
     },
     {
-        name: 'Install .NET Runtime 8',
-        icon: 'dotnet',
-        category: 'Editors & runtimes',
-        command: 'winget install --id Microsoft.DotNet.Runtime.8 -e',
-        description: 'Install Microsoft .NET 8 desktop/runtime components'
-    },
-    {
         name: 'Install .NET Desktop Runtime 10',
         icon: 'dotnet',
         category: 'Editors & runtimes',
