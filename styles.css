@@ -28,7 +28,13 @@ h1 { font-size:21px; letter-spacing:-.04em; margin:0; }
 .search-panel { position:sticky; top:0; z-index:5; padding:12px 0; margin-top:-12px; background:#fff; }
 .search-box { display:flex; gap:10px; align-items:center; background:#f6f8fb; border:1px solid #d5dce7; border-radius:8px; padding:0 12px; }
 .search-box:focus-within { border-color:var(--blue); box-shadow:0 0 0 3px #245ac515; }
-.search-icon { font-size:24px; color:var(--muted); }
+.search-lens { flex:none; position:relative; width:14px; height:14px; margin:0 3px 2px 0; border:2px solid var(--muted); border-radius:50%; }
+.search-lens::after { content:''; position:absolute; width:7px; height:2px; right:-5px; bottom:-3px; transform:rotate(45deg); background:var(--muted); border-radius:2px; }
+.reference-title { font-size:clamp(22px,2vw,25px); line-height:1.3; letter-spacing:-.03em; margin-bottom:18px; }
+.reference-library .category-header { padding:8px 10px; background:#f0f4f9; border-radius:6px; }
+.reference-library .category-count { background:#fff; font-variant-numeric:tabular-nums; }
+.reference-library .command-list { border-top:0; }
+.command-row:has(.row-toggle[aria-expanded='true']) > .row-summary { background:#edf3fd; box-shadow:inset 3px 0 var(--blue); }
 input { border:0; background:transparent; width:100%; min-width:0; padding:12px 0; font-size:14px; color:var(--ink); }
 input:focus { outline:none; }
 input::-webkit-search-cancel-button { display:none; }

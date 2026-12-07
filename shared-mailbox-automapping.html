@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
-  <link rel="stylesheet" href="mailbox.css?v=fa96484d7f7f">
+  <link rel="stylesheet" href="styles.css?v=79cccde511d2">
+  <link rel="stylesheet" href="mailbox.css?v=1666919ec946">
   <script src="commands.js?v=63624add30c7" defer></script>
   <script src="library-navigation.js?v=d9a0b11350da" defer></script>
-  <script src="mailbox.js?v=e5a995498c03" defer></script>
+  <script src="mailbox.js?v=379b8dc739f6" defer></script>
 </head>
 <body class="mailbox-page tool-page">
   <a class="skip-link" href="#mailboxTool">Skip to mailbox tool</a>
@@ -58,8 +58,8 @@
                 <fieldset>
                   <legend>Outlook automapping</legend>
                   <div class="segmented">
-                    <label><input type="radio" name="automapping" value="false" checked><span>Off</span></label>
-                    <label><input type="radio" name="automapping" value="true"><span>On</span></label>
+                    <label><input type="radio" name="automapping" value="false" checked><span>Off · Add manually</span></label>
+                    <label><input type="radio" name="automapping" value="true"><span>On · Add automatically</span></label>
                   </div>
                 </fieldset>
                 <button class="button primary" id="copy-all" type="button" aria-describedby="run-note" disabled>Copy script</button>
@@ -67,7 +67,7 @@
 
               <div class="mailbox-run-note" id="run-note">
                 <svg class="mailbox-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>
-                <div><strong>Open PowerShell as administrator</strong><p>Right-click PowerShell and choose <b>Run as administrator</b> before running the script.</p></div>
+                <div><strong>Open PowerShell as administrator</strong><p>Then paste the script and sign in to Exchange Online.</p></div>
               </div>
               <p class="caution" role="note">Reapplying Full Access can briefly interrupt mailbox access. Outlook updates may take time.</p>
             </section>
@@ -82,7 +82,10 @@
                 <textarea class="text-input mailbox-link" id="mailbox-web-link" rows="2" readonly wrap="soft" placeholder="Enter mailbox email" aria-describedby="mailbox-link-hint" spellcheck="false"></textarea>
                 <div class="mailbox-link-actions">
                   <p class="sub" id="mailbox-link-hint">Requires a work sign-in and existing mailbox access.</p>
-                  <button class="button" id="copy-mailbox-link" type="button" disabled>Copy link</button>
+                  <div class="web-link-buttons">
+                    <a id="open-mailbox-link" target="_blank" rel="noopener noreferrer" hidden>Open in Outlook<span aria-hidden="true"> ↗</span></a>
+                    <button class="button" id="copy-mailbox-link" type="button" disabled>Copy link</button>
+                  </div>
                 </div>
               </div>
             </details>

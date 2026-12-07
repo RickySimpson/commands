@@ -176,6 +176,11 @@ function renderCommands() {
     }
     $('resultCount').textContent = `${matches.length} of ${entries.length} commands · ${activeFilter === 'all' ? 'All categories' : activeFilter}${favoritesOnly ? ' · Favorites' : ''}`;
     $('noResults').hidden = matches.length !== 0;
+    if (!matches.length) {
+        const noFavorites = favoritesOnly && !favorites.size;
+        $('emptyTitle').textContent = noFavorites ? 'No favorites yet' : 'No matching commands';
+        $('emptyHint').textContent = noFavorites ? 'Select the star beside a command to save it here.' : 'Try a different search or reset your filters.';
+    }
     $('clearSearch').hidden = searchInput.value.length === 0;
 }
 function setFilter(category) {

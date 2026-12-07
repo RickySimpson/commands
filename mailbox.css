@@ -16,7 +16,7 @@
 .mailbox-tool .text-input[aria-invalid='true'] { border-color:#ad3a2b; }
 .mailbox-tool .field-error { margin:6px 0 0; color:#a02f28; font-size:12px; }
 .mailbox-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:12px 16px; margin-top:16px; }
-.mailbox-tool fieldset { border:0; margin:0; padding:0; min-width:0; width:min(100%,12rem); }
+.mailbox-tool fieldset { border:0; margin:0; padding:0; min-width:0; width:min(100%,20rem); }
 .mailbox-tool legend { padding:0; }
 .mailbox-tool .segmented { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#f0f3f8; padding:4px; border-radius:7px; }
 .mailbox-tool .segmented label { position:relative; }
@@ -50,7 +50,9 @@
 .mailbox-tool pre.empty { white-space:pre-wrap; color:var(--muted); font:inherit; }
 .mailbox-tool .script-notes { margin-top:8px; }
 .mailbox-tool .mailbox-link { display:block; height:auto; min-height:58px; padding:8px 10px; background:#f6f8fb; font-family:inherit; line-height:1.45; resize:none; overflow-wrap:anywhere; }
-.mailbox-link-actions { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; margin-top:8px; }
+.mailbox-link-actions { display:grid; gap:8px; margin-top:8px; }
+.web-link-buttons { display:flex; align-items:center; gap:14px; justify-content:flex-end; flex-wrap:wrap; }
+.web-link-buttons a { font-weight:700; }
 #copy-status { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); max-width:calc(100% - 24px); width:max-content; padding:12px 18px; border-radius:8px; background:var(--ink); color:#fff; font-size:13px; opacity:0; pointer-events:none; z-index:10; }
 #copy-status.show { opacity:1; }
 .mailbox-page ::selection { background:#dce8fc; color:var(--ink); }

@@ -2,6 +2,8 @@
     'use strict';
 
     const appList = document.getElementById('batchApps');
+    const search = document.getElementById('appSearch');
+    const clearSearch = document.getElementById('clearAppSearch');
     const preview = document.getElementById('batchCommands');
     const count = document.getElementById('batchCount');
     const clear = document.getElementById('batchClear');
@@ -51,7 +53,8 @@
         name.textContent = entry.name.replace(/^Install\s+/i, '');
         label.append(checkbox, icon, name);
         panel.append(label);
-        return { checkbox, command: entry.command };
+        const packageId = entry.command.match(/--id\s+(\S+)/)?.[1] || '';
+        return { label, checkbox, command: entry.command, searchText: (name.textContent + ' ' + packageId).toLowerCase() };
     });
 
     for (const name of new Set([...categoryOrder, ...categories.keys()])) {
@@ -73,10 +76,30 @@
     }
 
     appList.addEventListener('change', update);
+    function filterApps() {
+        const query = search.value.trim().toLowerCase();
+        let matches = 0;
+        for (const choice of choices) {
+            choice.label.hidden = !choice.searchText.includes(query);
+            if (!choice.label.hidden) matches++;
+        }
+        for (const { panel } of categories.values()) {
+            panel.hidden = !panel.querySelector('.batch-app:not([hidden])');
+        }
+        clearSearch.hidden = !search.value;
+        document.getElementById('batchEmpty').hidden = matches !== 0;
+        document.getElementById('appSearchStatus').textContent = query ? `${matches} matching ${matches === 1 ? 'app' : 'apps'}` : '';
+    }
+    search.addEventListener('input', filterApps);
+    clearSearch.addEventListener('click', () => {
+        search.value = '';
+        filterApps();
+        search.focus();
+    });
     clear.addEventListener('click', () => {
         choices.forEach(choice => { choice.checkbox.checked = false; });
         update();
-        appList.querySelector('input')?.focus();
+        (appList.querySelector('.batch-app:not([hidden]) input') || search).focus();
     });
     async function copyCommands(field, feedback, successMessage) {
         const text = field.value;
@@ -100,5 +123,6 @@
     });
 
     window.addEventListener('pageshow', update);
+    window.addEventListener('pageshow', filterApps);
     update();
 })();

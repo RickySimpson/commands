@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
-  <link rel="stylesheet" href="winget-batch.css?v=5b1eb2744cbb">
+  <link rel="stylesheet" href="styles.css?v=79cccde511d2">
+  <link rel="stylesheet" href="winget-batch.css?v=e8fa4864cd72">
   <script src="commands.js?v=63624add30c7" defer></script>
   <script src="library-navigation.js?v=d9a0b11350da" defer></script>
-  <script src="winget-batch.js?v=ae443e96c915" defer></script>
+  <script src="winget-batch.js?v=f47ba26db82b" defer></script>
 </head>
 <body class="tool-page">
   <a class="skip-link" href="#wingetTool">Skip to Winget Batch Install</a>
@@ -44,7 +44,15 @@
               <h2 id="batchAppsTitle">Apps</h2>
               <a class="batch-preview-link" href="#batchPreviewTitle">Go to preview</a>
             </div>
+            <label class="sr-only" for="appSearch">Find apps by name or package ID</label>
+            <div class="search-box batch-search">
+              <span class="search-lens" aria-hidden="true"></span>
+              <input id="appSearch" type="search" placeholder="Find an app or package ID…" autocomplete="off">
+              <button id="clearAppSearch" type="button" hidden>Clear</button>
+            </div>
+            <p id="appSearchStatus" class="sr-only" role="status"></p>
             <div class="batch-apps" id="batchApps"></div>
+            <p class="batch-empty" id="batchEmpty" hidden>No matching apps. Try another name or package ID.</p>
           </section>
           <section class="batch-output" aria-labelledby="batchPreviewTitle">
             <div class="batch-panel-heading">

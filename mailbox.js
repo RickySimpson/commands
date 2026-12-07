@@ -134,6 +134,10 @@
         const mailboxValid = validEmail(mailbox);
         const webLink = mailboxValid ? 'https://outlook.office.com/mail/' + encodeURIComponent(mailbox).replace(/'/g, '%27').replace(/%40/g, '@') + '/' : '';
         $('mailbox-web-link').value = webLink;
+        const openLink = $('open-mailbox-link');
+        openLink.hidden = !webLink;
+        if (webLink) openLink.href = webLink;
+        else openLink.removeAttribute('href');
         $('copy-mailbox-link').disabled = !webLink;
         const delegate = delegateInput.value.trim();
         const auto = document.querySelector('input[name="automapping"]:checked').value === 'true';

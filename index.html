@@ -10,31 +10,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=b3a0361c8bc5">
+  <link rel="stylesheet" href="styles.css?v=79cccde511d2">
   <script src="commands.js?v=63624add30c7" defer></script>
-  <script src="app.js?v=c4d7364c5995" defer></script>
+  <script src="app.js?v=1d485dad0c41" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#commandsContainer">Skip to commands</a>
   <div class="container">
     <header class="header">
-      <div class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><div><p class="eyebrow">RICKY'S TOOLKIT</p><h1>Command Reference</h1></div></div>
+      <div class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><div><p class="eyebrow">RICKY'S TOOLKIT</p><a class="site-title" href="index.html">Command Reference</a></div></div>
       <p class="catalog-summary" id="catalogSummary"></p>
     </header>
     <div class="workspace">
     <aside class="sidebar" aria-label="Library navigation"><p class="nav-label">LIBRARY</p><nav id="filters" aria-label="Command categories"></nav><a class="library-tool-link" href="shared-mailbox-automapping.html">Shared mailbox</a><a class="library-tool-link" href="convert-case.html">Convert Case</a><a class="library-tool-link" href="winget-batch-install.html">Winget Batch Install</a><button type="button" id="favoritesOnly" aria-pressed="false">☆ Favorites</button><p class="sidebar-help">Select a command to see details.<br>Copy it with one click.</p></aside>
-    <div class="library">
+    <div class="library reference-library">
+    <h1 class="reference-title">Command library</h1>
     <section class="search-panel" aria-label="Find commands">
       <label class="sr-only" for="searchInput">Find your next command</label>
-      <div class="search-box"><span aria-hidden="true" class="search-icon">⌕</span><input type="search" id="searchInput" placeholder="Search your command library…" autocomplete="off"><button id="clearSearch" type="button" hidden>Clear</button><kbd aria-hidden="true">/</kbd></div>
+      <div class="search-box"><span aria-hidden="true" class="search-lens"></span><input type="search" id="searchInput" placeholder="Search commands, descriptions, or categories…" autocomplete="off"><button id="clearSearch" type="button" hidden>Clear</button><kbd aria-hidden="true">/</kbd></div>
       <div class="toolbar"><label class="mobile-category" for="categorySelect">Category<select id="categorySelect"></select></label></div>
     </section>
     <div class="results-toolbar">
       <p id="resultCount" role="status" aria-live="polite" aria-atomic="true"></p>
-      <span class="results-hint">Select a row for details</span>
     </div>
     <main id="commandsContainer" tabindex="-1"></main>
-    <div id="noResults" hidden><h2>No matching commands</h2><p>Try another search, category, or save a favorite using the star button.</p><button type="button" id="resetFilters">Reset filters</button></div>
+    <div id="noResults" hidden><h2 id="emptyTitle">No matching commands</h2><p id="emptyHint">Try a different search or reset your filters.</p><button type="button" id="resetFilters">Show all commands</button></div>
     <noscript><p>This reference needs JavaScript to display and search commands. Please enable JavaScript and reload.</p></noscript>
     </div></div>
     <footer>Built for everyday IT work. <span>Press <kbd>/</kbd> to search · <kbd>Esc</kbd> to clear</span></footer>

@@ -5,6 +5,9 @@
 .batch-intro p { margin:8px 0 0; color:var(--muted); line-height:1.6; }
 .batch-workspace { display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(300px, 1fr); gap:24px; max-width:1120px; align-items:start; }
 .batch-picker { min-width:0; }
+.batch-search { margin-bottom:14px; }
+.batch-search button { min-height:30px; padding:3px 8px; font-size:12px; }
+.batch-empty { padding:16px; border:1px dashed var(--border); border-radius:8px; color:var(--muted); }
 .batch-panel-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin-bottom:10px; }
 .batch-panel-heading h2 { margin:0; font-size:15px; font-weight:800; }
 .batch-preview-link { display:none; }
