@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Automatically redact common private details before sharing text with AI. Processing happens in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#f6f8fc">
+  <title>Privacy Review | Command Reference</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="styles.css?v=79cccde511d2">
+  <link rel="stylesheet" href="privacy-review.css?v=f2bbb84c7489">
+  <script src="commands.js?v=63624add30c7" defer></script>
+  <script src="library-navigation.js?v=d9a0b11350da" defer></script>
+  <script src="privacy-scan.js?v=9e34a5fa2851" defer></script>
+  <script src="privacy-review.js?v=eae942b63df9" defer></script>
+</head>
+<body class="tool-page">
+  <a class="skip-link" href="#privacyTool">Skip to Privacy Review</a>
+  <div class="container">
+    <header class="header">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><div><p class="eyebrow">RICKY'S TOOLKIT</p><a class="site-title" href="index.html">Command Reference</a></div></div>
+      <p class="catalog-summary" id="catalogSummary"></p>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Library navigation">
+        <p class="nav-label">LIBRARY</p>
+        <nav id="filters" aria-label="Command categories"></nav>
+        <a class="library-tool-link" href="shared-mailbox-automapping.html">Shared mailbox</a>
+        <a class="library-tool-link" href="convert-case.html">Convert Case</a>
+        <a class="library-tool-link" href="winget-batch-install.html">Winget Batch Install</a>
+        <a class="library-tool-link" href="privacy-review.html" aria-current="page">Privacy Review</a>
+        <a class="library-favorites-link" href="index.html#favorites">☆ Favorites</a>
+      </aside>
+      <main class="library privacy-tool" id="privacyTool" tabindex="-1">
+        <label class="mobile-category" for="toolCategory">Library<select id="toolCategory"></select></label>
+        <h1>Privacy Review</h1>
+        <p class="privacy-intro">Remove common private details before sharing text with AI. What you paste stays in this tab.</p>
+        <div class="privacy-editor">
+          <div id="editor">
+            <label class="panel-title" for="original">Text to redact</label>
+            <textarea id="original" rows="9" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste an email, support ticket, or log excerpt"></textarea>
+            <div class="actions"><button type="button" class="primary" id="scan" disabled>Redact text</button><button type="button" id="clearInput" disabled>Clear text</button></div>
+          </div>
+          <section id="review" aria-labelledby="reviewTitle" hidden>
+            <h2 class="panel-title" id="reviewTitle" tabindex="-1"></h2>
+            <p class="hint" id="resultNote"></p>
+            <div class="privacy-preview" id="output" role="region" aria-label="Redacted text preview" tabindex="0" hidden></div>
+            <div class="actions"><button type="button" class="primary" id="copy" hidden>Copy redacted text</button><button type="button" id="startOver">Start over</button></div>
+          </section>
+          <p class="hint" id="feedback" role="status" aria-atomic="true"></p>
+        </div>
+        <noscript><p>Enable JavaScript to review text on this device.</p></noscript>
+      </main>
+    </div>
+    <footer>Built for everyday IT work.</footer>
+  </div>
+</body>
+</html>
