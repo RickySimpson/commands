@@ -25,7 +25,4 @@
         select.selectedIndex = Array.from(select.options).findIndex(option => option.defaultSelected);
         location.href = destination;
     });
-
-    document.getElementById('catalogSummary').textContent =
-        `${Object.values(commands).flat().length} commands · ${Object.keys(commands).length} categories`;
 })();

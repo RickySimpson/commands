@@ -7,39 +7,82 @@
   <meta name="theme-color" content="#f6f8fc">
   <title>Command Reference | Ricky's Commands</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=79cccde511d2">
+  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=179e9e3dd856">
+  <link rel="stylesheet" href="workspace.css?v=a0718d0f2436">
+  <script src="workspace.js?v=27c782ee101e" defer></script>
   <script src="commands.js?v=63624add30c7" defer></script>
-  <script src="app.js?v=1d485dad0c41" defer></script>
+  <script src="app.js?v=7d509a0e4ada" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#commandsContainer">Skip to commands</a>
   <div class="container">
-    <header class="header">
-      <div class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><div><p class="eyebrow">RICKY'S TOOLKIT</p><a class="site-title" href="index.html">Command Reference</a></div></div>
-      <p class="catalog-summary" id="catalogSummary"></p>
+    <header class="mobile-header">
+      <button id="openMenu" type="button" class="icon-button" data-icon="menu" aria-label="Open navigation" aria-haspopup="dialog"></button>
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Ricky’s Toolkit</a>
     </header>
     <div class="workspace">
-    <aside class="sidebar" aria-label="Library navigation"><p class="nav-label">LIBRARY</p><nav id="filters" aria-label="Command categories"></nav><a class="library-tool-link" href="shared-mailbox-automapping.html">Shared mailbox</a><a class="library-tool-link" href="convert-case.html">Convert Case</a><a class="library-tool-link" href="winget-batch-install.html">Winget Batch Install</a>
-        <a class="library-tool-link" href="privacy-review.html">Privacy Review</a><button type="button" id="favoritesOnly" aria-pressed="false">☆ Favorites</button><p class="sidebar-help">Select a command to see details.<br>Copy it with one click.</p></aside>
-    <div class="library reference-library">
-    <h1 class="reference-title">Command library</h1>
-    <section class="search-panel" aria-label="Find commands">
-      <label class="sr-only" for="searchInput">Find your next command</label>
-      <div class="search-box"><span aria-hidden="true" class="search-lens"></span><input type="search" id="searchInput" placeholder="Search commands, descriptions, or categories…" autocomplete="off"><button id="clearSearch" type="button" hidden>Clear</button><kbd aria-hidden="true">/</kbd></div>
-      <div class="toolbar"><label class="mobile-category" for="categorySelect">Category<select id="categorySelect"></select></label></div>
-    </section>
-    <div class="results-toolbar">
-      <p id="resultCount" role="status" aria-live="polite" aria-atomic="true"></p>
+      <aside class="sidebar" aria-label="Library navigation">
+        <div class="sidebar-head">
+          <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Ricky’s Toolkit</a>
+          <button class="icon-button" type="button" id="collapse" data-icon="panel" aria-label="Collapse sidebar" title="Collapse sidebar"></button>
+        </div>
+        <p class="nav-label">Library</p>
+        <nav id="filters" aria-label="Command categories"></nav>
+        <button type="button" id="favoritesOnly" aria-pressed="false" data-icon="star">Favorites</button>
+        <p class="nav-label tool-label">Tools</p>
+        <a class="library-tool-link" href="shared-mailbox-automapping.html" data-icon="mail">Shared mailbox</a>
+        <a class="library-tool-link" href="convert-case.html" data-icon="case">Convert Case</a>
+        <a class="library-tool-link" href="winget-batch-install.html" data-icon="package">Winget Batch Install</a>
+        <a class="library-tool-link" href="privacy-review.html" data-icon="privacy">Privacy Review</a>
+        <div class="sidebar-foot"><button id="shortcuts" type="button" data-icon="keyboard" aria-haspopup="dialog">Keyboard shortcuts<kbd>?</kbd></button></div>
+      </aside>
+      <div class="library reference-library">
+        <header class="masthead">
+          <img class="landscape" src="assets/alpine.webp" alt="" fetchpriority="high" width="2172" height="724">
+          <div class="masthead-text">
+            <h1 class="reference-title">Command library</h1>
+            <p id="catalogSummary"></p>
+          </div>
+        </header>
+        <section class="search-panel" aria-label="Find commands">
+          <label class="sr-only" for="searchInput">Find your next command</label>
+          <div class="search-box" data-icon="search">
+            <input type="search" id="searchInput" placeholder="Search commands, descriptions, or categories…" autocomplete="off" aria-keyshortcuts="/ Control+k Meta+k">
+            <button id="clearSearch" type="button" hidden>Clear</button>
+            <kbd aria-hidden="true" class="key-combo">Ctrl K</kbd>
+          </div>
+          <button type="button" data-icon="sliders" id="viewSettings" class="icon-button" title="View options" aria-label="View options" aria-controls="viewOptions" aria-expanded="false"></button>
+          <div id="viewOptions" hidden>
+            <h2>View options</h2>
+            <label><input type="checkbox" id="showCode" checked> Show command previews</label>
+            <label><input type="checkbox" id="denseRows"> Compact rows</label>
+          </div>
+        </section>
+        <label class="mobile-category" for="categorySelect">Category<select id="categorySelect"></select></label>
+        <div class="results-toolbar"><p id="resultCount" role="status" aria-live="polite" aria-atomic="true"></p></div>
+        <main id="commandsContainer" tabindex="-1"></main>
+        <div id="noResults" hidden>
+          <h2 id="emptyTitle">No matching commands</h2>
+          <p id="emptyHint">Try a different search or reset your filters.</p>
+          <button type="button" id="resetFilters">Show all commands</button>
+        </div>
+        <noscript><p>This reference needs JavaScript to display and search commands. Please enable JavaScript and reload.</p></noscript>
+      </div>
     </div>
-    <main id="commandsContainer" tabindex="-1"></main>
-    <div id="noResults" hidden><h2 id="emptyTitle">No matching commands</h2><p id="emptyHint">Try a different search or reset your filters.</p><button type="button" id="resetFilters">Show all commands</button></div>
-    <noscript><p>This reference needs JavaScript to display and search commands. Please enable JavaScript and reload.</p></noscript>
-    </div></div>
-    <footer>Built for everyday IT work. <span>Press <kbd>/</kbd> to search · <kbd>Esc</kbd> to clear</span></footer>
   </div>
   <div id="copyStatus" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="menuDialog" aria-label="Library navigation"></dialog>
+  <dialog id="shortcutDialog" aria-labelledby="shortcutsTitle">
+    <header><h2 id="shortcutsTitle">Keyboard shortcuts</h2><button type="button" class="icon-button" data-icon="close" aria-label="Close shortcuts"></button></header>
+    <dl>
+      <div><dt>Search commands</dt><dd><kbd>/</kbd> or <kbd class="key-combo">Ctrl K</kbd></dd></div>
+      <div><dt>Move between commands</dt><dd><kbd>↑</kbd> <kbd>↓</kbd></dd></div>
+      <div><dt>Toggle focused details</dt><dd><kbd>Enter</kbd></dd></div>
+      <div><dt>Clear search or close panel</dt><dd><kbd>Esc</kbd></dd></div>
+      <div><dt>Next control</dt><dd><kbd>Tab</kbd></dd></div>
+      <div><dt>Show keyboard shortcuts</dt><dd><kbd>?</kbd></dd></div>
+    </dl>
+  </dialog>
 </body>
 </html>

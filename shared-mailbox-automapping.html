@@ -7,34 +7,49 @@
   <meta name="theme-color" content="#f6f8fc">
   <title>Shared mailbox automapping | Command Reference</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=79cccde511d2">
+  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=179e9e3dd856">
   <link rel="stylesheet" href="mailbox.css?v=1666919ec946">
+  <link rel="stylesheet" href="workspace.css?v=a0718d0f2436">
+  <script src="workspace.js?v=27c782ee101e" defer></script>
   <script src="commands.js?v=63624add30c7" defer></script>
-  <script src="library-navigation.js?v=d9a0b11350da" defer></script>
+  <script src="library-navigation.js?v=b343bb5d1a9c" defer></script>
   <script src="mailbox.js?v=379b8dc739f6" defer></script>
 </head>
 <body class="mailbox-page tool-page">
   <a class="skip-link" href="#mailboxTool">Skip to mailbox tool</a>
   <div class="container">
-    <header class="header">
-      <div class="brand"><span class="brand-icon" aria-hidden="true">&gt;_</span><div><p class="eyebrow">RICKY'S TOOLKIT</p><a class="site-title" href="index.html">Command Reference</a></div></div>
-      <p class="catalog-summary" id="catalogSummary"></p>
+    <header class="mobile-header">
+      <button id="openMenu" type="button" class="icon-button" data-icon="menu" aria-label="Open navigation" aria-haspopup="dialog"></button>
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Ricky’s Toolkit</a>
     </header>
     <div class="workspace">
-      <aside class="sidebar" aria-label="Library navigation"><p class="nav-label">LIBRARY</p><nav id="filters" aria-label="Command categories"></nav><a class="library-tool-link" href="shared-mailbox-automapping.html" aria-current="page">Shared mailbox</a><a class="library-tool-link" href="convert-case.html">Convert Case</a><a class="library-tool-link" href="winget-batch-install.html">Winget Batch Install</a>
-        <a class="library-tool-link" href="privacy-review.html">Privacy Review</a><a class="library-favorites-link" href="index.html#favorites">☆ Favorites</a></aside>
+      <aside class="sidebar" aria-label="Library navigation">
+        <div class="sidebar-head">
+          <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>Ricky’s Toolkit</a>
+          <button class="icon-button" type="button" id="collapse" data-icon="panel" aria-label="Collapse sidebar" title="Collapse sidebar"></button>
+        </div>
+        <p class="nav-label">Library</p>
+        <nav id="filters" aria-label="Command categories"></nav>
+        <a class="library-favorites-link" href="index.html#favorites" data-icon="star">Favorites</a>
+        <p class="nav-label tool-label">Tools</p>
+        <a class="library-tool-link" href="shared-mailbox-automapping.html" aria-current="page" data-icon="mail">Shared mailbox</a>
+        <a class="library-tool-link" href="convert-case.html" data-icon="case">Convert Case</a>
+        <a class="library-tool-link" href="winget-batch-install.html" data-icon="package">Winget Batch Install</a>
+        <a class="library-tool-link" href="privacy-review.html" data-icon="privacy">Privacy Review</a>
+        <div class="sidebar-foot"><button id="shortcuts" type="button" data-icon="keyboard" aria-haspopup="dialog">Keyboard shortcuts<kbd>?</kbd></button></div>
+      </aside>
       <main class="library mailbox-tool" id="mailboxTool" tabindex="-1">
+        <header class="masthead">
+          <img class="landscape" src="assets/alpine.webp" alt="" fetchpriority="high" width="2172" height="724">
+          <div class="masthead-text">
+            <h1 class="tool-title">Shared mailbox automapping</h1>
+            <p>Build an Exchange Online script to grant Full Access and Send As.</p>
+          </div>
+        </header>
         <label class="mobile-category tool-category" for="toolCategory">Library<select id="toolCategory"></select></label>
 
         <div class="mailbox-workflow">
-          <header class="mailbox-intro">
-            <h1 class="tool-title">Shared mailbox automapping</h1>
-            <p>Build an Exchange Online script to grant Full Access and Send As.</p>
-          </header>
-
           <div class="mailbox-layout">
             <section class="mailbox-panel mailbox-settings" aria-labelledby="mailbox-settings-title">
               <h2 id="mailbox-settings-title">
@@ -122,8 +137,16 @@
         <noscript><p>Enable JavaScript to generate and copy the mailbox scripts.</p></noscript>
       </main>
     </div>
-    <footer>Built for everyday IT work. <span>Script generation stays in your browser.</span></footer>
   </div>
   <div id="copy-status" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="menuDialog" aria-label="Library navigation"></dialog>
+  <dialog id="shortcutDialog" aria-labelledby="shortcutsTitle">
+    <header><h2 id="shortcutsTitle">Keyboard shortcuts</h2><button type="button" class="icon-button" data-icon="close" aria-label="Close shortcuts"></button></header>
+    <dl>
+      <div><dt>Close dialog</dt><dd><kbd>Esc</kbd></dd></div>
+      <div><dt>Next control</dt><dd><kbd>Tab</kbd></dd></div>
+      <div><dt>Show keyboard shortcuts</dt><dd><kbd>?</kbd></dd></div>
+    </dl>
+  </dialog>
 </body>
 </html>

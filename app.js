@@ -2,6 +2,22 @@
 
 const $ = id => document.getElementById(id);
 const searchInput = $('searchInput');
+const {icon, categories} = toolbox;
+const categoryControls = [];
+const shortSearch = matchMedia('(max-width: 980px)');
+const fullHint = searchInput.placeholder;
+function updateSearchHint() {
+    searchInput.placeholder = shortSearch.matches ? 'Search commands…' : fullHint;
+}
+updateSearchHint();
+shortSearch.addEventListener('change', updateSearchHint);
+const searchPanel = document.querySelector('.search-panel');
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+        searchPanel.classList.toggle('pinned', !entry.isIntersecting);
+    }, { rootMargin:'-44px 0px 0px' });
+    observer.observe(document.querySelector('.masthead'));
+}
 const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const entries = Object.entries(commands).flatMap(([category, items]) => items.map(item => ({
     ...item, category, id: slug(category + '-' + item.name)
@@ -19,10 +35,10 @@ function savePreference(key, value) {
     catch { announce('Browser storage is unavailable. This preference will last for this visit.'); }
 }
 let statusTimer;
-function announce(message) {
+function announce(message, duration = 5000) {
     clearTimeout(statusTimer);
     $('copyStatus').textContent = message;
-    statusTimer = setTimeout(() => { $('copyStatus').textContent = ''; }, 5000);
+    statusTimer = setTimeout(() => { $('copyStatus').textContent = ''; }, duration);
 }
 function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -41,11 +57,15 @@ async function copyText(text, success, control) {
     try {
         if (!navigator.clipboard) throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(text);
-        announce(success);
+        announce(success, 2100);
         if (control) {
-            control.textContent = 'Copied';
+            control.replaceChildren(icon('check'));
+            control.classList.add('copied');
             clearTimeout(control.copyTimer);
-            control.copyTimer = setTimeout(() => { control.textContent = 'Copy'; }, 1800);
+            control.copyTimer = setTimeout(() => {
+                control.replaceChildren(icon('copy'));
+                control.classList.remove('copied');
+            }, 1800);
         }
     } catch {
         announce('Could not access the clipboard. Select the command text and copy it manually.');
@@ -79,6 +99,25 @@ function docsFor(item) {
     };
     return pages[item.category];
 }
+function syntax(text) {
+    const fragment = document.createDocumentFragment();
+    const tokens = /("(?:[^"\n]|"")*"|'[^'\n]*'|#[^\n]*|\$[\w.]+|(?<!\S)(?:-{1,2}|\/)[a-z][\w-]*|^[a-z][\w.-]*|[a-z]+-[a-z][\w-]*|\b\d+\b|[|=])/gim;
+    let offset = 0;
+    for (const match of text.matchAll(tokens)) {
+        const token = match[0];
+        fragment.append(text.slice(offset, match.index));
+        let type = 'verb';
+        if (/^["']/.test(token)) type = 'value';
+        else if (/^[-/]/.test(token)) type = 'param';
+        else if (token.startsWith('#')) type = 'comment';
+        else if (/^[\d$|=]/.test(token)) type = 'variable';
+        fragment.append(element('span', 'syntax-' + type, token));
+        offset = match.index + token.length;
+    }
+    fragment.append(text.slice(offset));
+    return fragment;
+}
+
 function renderRow(item) {
     const card = element('article', 'command-row');
     card.id = item.id;
@@ -97,21 +136,28 @@ function renderRow(item) {
     const workflow = ['Windows Repair', 'Windows Update'].includes(item.category);
     const titleText = workflow ? item.name.replace(/^[1-7]\uFE0F?\u20E3?\s*/, '') : item.name;
     if (workflow) toggle.append(element('span', 'step-number', stepMatch ? stepMatch[1] : '•'));
-    toggle.append(element('span', 'row-name', titleText), element('code', 'code-preview', item.command.replace(/\n/g, '  ')), element('span', 'chevron', '›'));
+    const preview = element('code', 'code-preview');
+    preview.append(syntax(item.command.replace(/\n/g, '  ')));
+    toggle.append(element('span', 'row-name', titleText), preview, icon('right'));
     const actions = element('div', 'row-actions');
-    const favorite = button(favorites.has(item.id) ? '★' : '☆', 'Favorite: ' + item.name, () => {
+    const favorite = button('', 'Favorite: ' + item.name, () => {
         if (favorites.has(item.id)) favorites.delete(item.id); else favorites.add(item.id);
         savePreference('commandFavorites', JSON.stringify([...favorites]));
-        favorite.textContent = favorites.has(item.id) ? '★' : '☆';
+        favorite.classList.add('toggled');
         favorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
         if (favoritesOnly) {
             renderCommands();
-            $('favoritesOnly').focus();
+            const nextFavorite = document.querySelector('.favorite-btn');
+            (nextFavorite || (matchMedia('(max-width:760px)').matches ? searchInput : $('favoritesOnly'))).focus();
         }
     });
+    favorite.append(icon('star'));
+    favorite.title = 'Toggle favorite';
     favorite.className = 'favorite-btn';
     favorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
-    const copy = button('Copy', 'Copy ' + item.name, () => copyText(item.command, 'Copied: ' + item.name, copy));
+    const copy = button('', 'Copy ' + item.name, () => copyText(item.command, 'Copied ' + titleText, copy));
+    copy.title = 'Copy command';
+    copy.append(icon('copy'));
     actions.append(copy);
     header.append(favorite, toggle, actions);
     const badges = element('div', 'badges');
@@ -119,12 +165,16 @@ function renderRow(item) {
     const pre = element('pre');
     pre.tabIndex = 0;
     pre.setAttribute('aria-label', 'Command: ' + item.name);
-    pre.append(element('code', '', item.command));
+    const code = element('code');
+    code.append(syntax(item.command));
+    pre.append(code);
     const footer = element('div', 'card-footer');
-    const link = element('a', '', 'Link');
+    const link = element('a', '', 'Direct link');
+    link.prepend(icon('link'));
     link.href = '#' + item.id;
     link.setAttribute('aria-label', 'Direct link to ' + item.name);
-    const docs = element('a', '', item.docs ? 'Command docs ↗' : 'Reference ↗');
+    const docs = element('a', '', item.docs ? 'Command docs' : 'Reference');
+    docs.append(icon('external'));
     docs.href = docsFor(item);
     docs.target = '_blank';
     docs.rel = 'noopener noreferrer';
@@ -136,10 +186,18 @@ function renderRow(item) {
     });
     wrap.setAttribute('aria-pressed', 'true');
     footer.append(link, docs, wrap);
-    panel.append(badges, pre, element('p', 'command-description', item.description), footer);
+    panel.append(element('p', 'command-description', item.description), pre, badges, footer);
     card.append(header, panel);
     if (item.reviewed) panel.append(element('p', 'reviewed', 'Docs reviewed ' + item.reviewed));
     return card;
+}
+// Keep the first result visible when searching from a scrolled list.
+function searchCommands() {
+    if (searchPanel.classList.contains('pinned')) {
+        const resultsTop = document.querySelector('.results-toolbar').getBoundingClientRect().top;
+        window.scrollBy(0, Math.min(0, resultsTop - searchPanel.offsetHeight));
+    }
+    renderCommands();
 }
 function renderCommands() {
     const query = searchInput.value.trim().toLowerCase();
@@ -154,10 +212,20 @@ function renderCommands() {
         if (!items.length) continue;
         const section = element('section', 'category-section');
         const header = element('div', 'category-header');
-        const heading = element('h2', '', category);
+        const heading = element('h2');
         heading.id = 'category-' + slug(category);
         section.setAttribute('aria-labelledby', heading.id);
-        header.append(heading, element('span', 'category-count', String(items.length)));
+        const fold = button('', '', () => {
+            const open = fold.getAttribute('aria-expanded') === 'true';
+            fold.setAttribute('aria-expanded', String(!open));
+            grid.hidden = open;
+            const note = section.querySelector('.workflow-note');
+            if (note) note.hidden = open;
+        });
+        fold.append(icon(categories[category]), category, element('span','category-count', String(items.length)), icon('down'));
+        fold.setAttribute('aria-expanded','true');
+        heading.append(fold);
+        header.append(heading);
         const workflow = ['Windows Repair', 'Windows Update'].includes(category);
         const grid = element(workflow ? 'ol' : 'div', 'command-list' + (workflow ? ' workflow' : ''));
         items.forEach(item => {
@@ -167,14 +235,18 @@ function renderCommands() {
                 grid.append(li);
             } else grid.append(renderRow(item));
         });
-        if (workflow) header.append(element('span', 'workflow-label', 'Workflow'));
+        grid.id = heading.id + '-list';
+        fold.setAttribute('aria-controls',grid.id);
         if (category === 'Windows Update') section.append(element('p', 'workflow-note', 'Complete setup steps 1–3 as needed, check for updates, then choose either installation option 5 or 6.'));
         if (category === 'Windows Repair') section.append(element('p', 'workflow-note', 'Follow the scan and repair sequence. Review the component-store analysis before optional cleanup.'));
         section.prepend(header);
         section.append(grid);
         container.append(section);
     }
-    $('resultCount').textContent = `${matches.length} of ${entries.length} commands · ${activeFilter === 'all' ? 'All categories' : activeFilter}${favoritesOnly ? ' · Favorites' : ''}`;
+    const filtered = query || activeFilter !== 'all' || favoritesOnly;
+    $('resultCount').textContent = filtered ? `${matches.length} of ${entries.length} commands · ${activeFilter === 'all' ? 'All categories' : activeFilter}${favoritesOnly ? ' · Favorites' : ''}` : '';
+    $('catalogSummary').textContent = `${entries.length} commands across ${Object.keys(commands).length} categories`;
+    $('filters').closest('aside').classList.toggle('favorites-active', favoritesOnly);
     $('noResults').hidden = matches.length !== 0;
     if (!matches.length) {
         const noFavorites = favoritesOnly && !favorites.size;
@@ -186,12 +258,20 @@ function renderCommands() {
 function setFilter(category) {
     activeFilter = category;
     $('categorySelect').value = category;
-    for (const control of $('filters').children) control.setAttribute('aria-pressed', String(control.dataset.category === category));
+    for (const control of categoryControls) control.setAttribute('aria-pressed', String(control.dataset.category === category));
     renderCommands();
 }
 for (const category of ['all', ...Object.keys(commands)]) {
     const label = category === 'all' ? 'All commands' : category;
-    const control = button(label, '', () => setFilter(category));
+    const control = button(label, '', () => {
+        if (category === 'all' && favoritesOnly) {
+            favoritesOnly = false;
+            $('favoritesOnly').setAttribute('aria-pressed', 'false');
+        }
+        setFilter(category);
+        window.scrollTo({top:0});
+    });
+    categoryControls.push(control);
     control.dataset.category = category;
     control.setAttribute('aria-pressed', String(category === activeFilter));
     $('filters').append(control);
@@ -199,14 +279,14 @@ for (const category of ['all', ...Object.keys(commands)]) {
     option.value = category;
     $('categorySelect').append(option);
 }
-function clearSearch() { searchInput.value = ''; renderCommands(); searchInput.focus(); }
+function clearSearch() { searchInput.value = ''; searchCommands(); searchInput.focus(); }
 const toolLinks = new Map();
 for (const link of document.querySelectorAll('.library-tool-link')) {
     const href = link.getAttribute('href');
     toolLinks.set(href, link.href);
     $('categorySelect').add(new Option(link.textContent, href));
 }
-searchInput.addEventListener('input', renderCommands);
+searchInput.addEventListener('input', searchCommands);
 $('clearSearch').addEventListener('click', clearSearch);
 $('categorySelect').addEventListener('change', event => {
     const destination = toolLinks.get(event.target.value);
@@ -219,6 +299,7 @@ $('favoritesOnly').addEventListener('click', () => {
     favoritesOnly = !favoritesOnly;
     $('favoritesOnly').setAttribute('aria-pressed', String(favoritesOnly));
     renderCommands();
+    window.scrollTo({top:0});
 });
 $('resetFilters').addEventListener('click', () => {
     searchInput.value = '';
@@ -256,12 +337,59 @@ function revealHash() {
 }
 window.addEventListener('hashchange', revealHash);
 document.addEventListener('keydown', event => {
+    if (document.querySelector('dialog[open]')) return;
     const editing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
-    if (event.key === '/' && !editing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if ((event.key === '/' && !editing && !event.ctrlKey && !event.metaKey && !event.altKey) ||
+        ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
         event.preventDefault(); searchInput.focus();
     }
-    if (event.key === 'Escape' && document.activeElement === searchInput) clearSearch();
+    if (['ArrowUp','ArrowDown'].includes(event.key) && (document.activeElement === searchInput || document.activeElement.matches('.row-toggle'))) {
+        const rows = [...document.querySelectorAll('.command-list:not([hidden]) .row-toggle')];
+        const current = rows.indexOf(document.activeElement);
+        const next = current + (event.key === 'ArrowDown' ? 1 : -1);
+        event.preventDefault();
+        if (next < 0) searchInput.focus();
+        else if (rows[next]) {
+            rows[next].focus({preventScroll:true});
+            rows[next].scrollIntoView({block:'nearest'});
+        }
+    }
+    if (event.key === 'Escape' && !$('viewOptions').hidden) {
+        setOptions(false);
+        $('viewSettings').focus();
+        return;
+    }
+    if (event.key === 'Escape') {
+        if (document.activeElement === searchInput) clearSearch();
+        const row = document.activeElement.closest('.command-row');
+        const toggle = row?.querySelector('.row-toggle[aria-expanded=true]');
+        if (toggle) {
+            toggle.click();
+            toggle.focus();
+        }
+    }
 });
-$('catalogSummary').textContent = `${entries.length} commands · ${Object.keys(commands).length} categories`;
+function setOptions(open) {
+    $('viewOptions').hidden = !open;
+    $('viewSettings').setAttribute('aria-expanded', String(open));
+}
+$('viewSettings').addEventListener('click', () => setOptions($('viewOptions').hidden));
+function dismissOptions(event) {
+    if (!event.target.closest('#viewOptions,#viewSettings')) setOptions(false);
+}
+document.addEventListener('click', dismissOptions);
+document.addEventListener('focusin', dismissOptions);
+for (const [id, className, defaultValue] of [['showCode','show-code',true], ['denseRows','compact',false]]) {
+    const input = $(id);
+    const key = 'toolkit.' + id;
+    try { input.checked = (localStorage.getItem(key) ?? String(defaultValue)) === 'true'; }
+    catch { input.checked = defaultValue; }
+    document.body.classList.toggle(className,input.checked);
+    input.addEventListener('change', () => {
+        document.body.classList.toggle(className,input.checked);
+        savePreference(key, String(input.checked));
+    });
+}
+$('noResults').prepend(icon('empty'));
 renderCommands();
 revealHash();

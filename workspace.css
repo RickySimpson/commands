@@ -1,0 +1,170 @@
+/* Shared overlays and motion */
+dialog {
+    color:var(--ink); border:0; margin:auto; padding:0; max-width:calc(100% - 32px);
+    border-radius:14px; box-shadow:0 32px 90px #0719374a,0 10px 22px #0719371a;
+}
+dialog::backdrop { background:#0c214755; backdrop-filter:blur(4px); }
+#menuDialog { position:fixed; inset:0 auto 0 0; width:min(290px,90vw); margin:0; max-height:100dvh; border-radius:0; }
+#menuDialog[open] { animation:slide .25s var(--ease); }
+#shortcutDialog { width:400px; padding:20px 24px; }
+#shortcutDialog[open] { animation:emerge .25s var(--ease); }
+#shortcutDialog header,#shortcutDialog dl div { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+#shortcutDialog h2 { font-size:19px; }
+#shortcutDialog dl { margin:12px 0 0; }
+#shortcutDialog dl div { border-top:1px solid var(--border); min-height:47px; }
+#shortcutDialog dd { margin:0; display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); }
+#shortcutDialog kbd { display:inline-flex; }
+@keyframes emerge {
+    from { opacity:0; transform:perspective(900px) translateY(-5px) rotateX(-5deg) scale(.985); }
+    to { opacity:1; transform:perspective(900px) translateY(0) rotateX(0deg) scale(1); }
+}
+@keyframes favorite {
+    0% { transform:scale(.73) rotate(-15deg); }
+    68% { transform:scale(1.15) rotate(4deg); }
+    100% { transform:scale(1); }
+}
+@keyframes reveal { from { opacity:0; transform:translateY(7px); } }
+@keyframes slide { from { transform:translateX(-100%); } }
+@keyframes sweep { from { transform:translateX(-120%); } to { transform:translateX(120%); } }
+@keyframes rise { from { transform:translateY(9px) scale(.995); opacity:.4; } }
+@keyframes select { from { transform:translateX(-3px); } }
+@keyframes arrive { from { opacity:.45; transform:translate3d(8px,0,0); } }
+@media(prefers-reduced-motion:no-preference) {
+    /* Let each destination animate on arrival, including deep links and redirects. */
+    .sidebar .library-tool-link[aria-current=page] { animation:arrive .22s var(--ease); }
+    .masthead-text { animation:reveal .42s var(--ease); }
+    .search-panel { animation:rise .41s var(--ease); }
+    .ready .sidebar :is([aria-pressed=true],[aria-current=page]) .glyph { animation:select .24s var(--spring); }
+    .category-section:nth-child(2) { animation-delay:30ms; }
+    .category-section:nth-child(3) { animation-delay:55ms; }
+    .category-section { animation-fill-mode:backwards; }
+    .category-section .command-list:not([hidden]) { animation:reveal .21s var(--ease); }
+    .batch-workspace,.mailbox-layout,.privacy-editor,.case-layout { animation:rise .31s var(--ease); }
+    .case-status:not(:empty),.batch-status:not(:empty),#feedback:not(:empty),#copy-status.show { animation:reveal .21s var(--ease); }
+    .privacy-editor #review:not([hidden]),details[open] > .detail-content { animation:emerge .25s var(--ease); }
+    .batch-app:has(input:checked) .batch-app-icon { animation:favorite .24s var(--spring); }
+    .batch-app,.case-options span,.segmented span,.mailbox-disclosure summary::after { transition:background var(--quick),transform var(--quick),border-color var(--quick); }
+    .case-options label:active span { transform:scale(.975); }
+}
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+    .search-panel .search-box:focus-within,.search-panel .search-box:focus-within .glyph,.landscape,.masthead-text,button:active:enabled,.favorite-btn:hover .glyph { transform:none; }
+    .copied::after { display:none; }
+}
+
+/* Utility workspaces */
+.tool-page .library { max-width:none; font-size:14px; background:linear-gradient(#f2f6fd, #fff 630px); }
+.tool-page .masthead { height:auto; min-height:clamp(188px,15vw,238px); padding-block:34px 56px; }
+.tool-page .masthead::after { background:linear-gradient(90deg,#f5f9fff7 2%,#f5f9ffda 43%,#f5f9ff00 64%); }
+.tool-page .masthead-text { max-width:min(590px,60%); margin-inline-start:max(0px,50% - 610px); }
+.tool-page .masthead h1 { font-size:clamp(30px,2.8vw,44px); line-height:1.15; letter-spacing:-.04em; }
+.tool-page .masthead p { font-size:14px; max-width:51ch; margin:10px 0 0; line-height:1.6; text-wrap:pretty; }
+.tool-page :is(.batch-workspace,.privacy-editor,.mailbox-workflow,.case-editor) { margin:-26px auto 0; position:relative; max-width:1220px; }
+.tool-page :is(.batch-picker,.batch-output,.privacy-editor,.mailbox-panel,.case-source,.case-output) {
+    border:0; background:#fff; border-radius:14px;
+    box-shadow:0 1px 3px #0d2b5610,0 16px 42px -19px #163d7b29,0 0 0 1px #233e680e;
+}
+.tool-page :is(.batch-picker,.batch-output,.privacy-editor,.mailbox-settings,.case-source,.case-output) { padding:clamp(18px,1.65vw,26px); }
+.tool-page :is(.panel-title,.batch-panel-heading h2,.mailbox-settings h2,.mailbox-disclosure>summary,.case-source > label,.case-output label) {
+    font-size:17px; font-weight:800; letter-spacing:-.02em;
+}
+.tool-page :is(.case-options,.segmented) input:checked + span { background:#e8f0ff; border-color:#87acff; color:#1243ab; }
+.tool-page :is(.case-options,.segmented) label:hover span { border-color:#6593ef; }
+.tool-page :is(.case-editor textarea,.mailbox-tool .text-input,.privacy-tool textarea,.batch-output textarea,.privacy-preview) {
+    border:1px solid #cbd6e6; border-radius:9px; box-shadow:inset 0 2px 3px #132b5005;
+}
+.tool-page :is(textarea,.text-input):focus-visible { outline:3px solid #2961df; outline-offset:2px; }
+.tool-page :is(.case-editor textarea,.mailbox-tool .text-input)[aria-invalid=true] { border-color:#ba3826; }
+.tool-page :is(button.primary,#batchCopy,#copyResult):enabled {
+    border-color:#184ad1; background:linear-gradient(#2b63ec,#194cd3); color:white;
+    box-shadow:inset 0 1px 0 #ffffff42,0 3px 6px -3px #123ea665;
+}
+.tool-page :is(button.primary,#batchCopy,#copyResult):enabled:hover { background:#143fb8; }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+    .tool-page :is(button.primary,#batchCopy,#copyResult):enabled:hover:not(:active),
+    #viewSettings:hover:not(:active) {
+        transform:perspective(650px) translateY(-2px) rotateX(3deg);
+        box-shadow:0 10px 18px -7px #153b995c,0 1px 3px #13327822,inset 0 1px 0 #ffffff4f;
+    }
+}
+.tool-page :is(.batch-status,.case-status,#feedback):not(:empty) { font-weight:650; color:#1b518f; }
+.batch-workspace { gap:18px; grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr); }
+.batch-picker .batch-panel-heading { align-items:center; }
+.batch-search { height:43px; margin-bottom:18px; gap:10px; background:var(--porcelain); padding:0 13px; }
+.batch-search input { font-size:14px; }
+.batch-search > .glyph { width:18px; color:#63748f; }
+.batch-apps { column-gap:18px; }
+.batch-category { margin-bottom:20px; }
+.batch-app { font-weight:650; font-size:13px; min-height:43px; gap:10px; }
+.batch-category-heading { background:var(--porcelain); padding-inline:10px; }
+.batch-output .batch-actions { justify-content:space-between; }
+.batch-actions button { padding-inline:10px; font-size:13px; }
+.batch-output textarea { font-size:12.5px; line-height:1.75; }
+.tool-page .batch-output #batchCommands:not(:placeholder-shown),
+.tool-page .mailbox-tool .script-step pre:not(.empty) {
+    background:var(--terminal); box-shadow:var(--terminal-shadow); border-color:#192c4c;
+    color:#e2edff; scrollbar-color:#8094b5 transparent;
+}
+.batch-note,.batch-status { font-size:13px; }
+.batch-status:empty,.case-status:empty { margin:0; min-height:0; }
+.batch-setup { margin-top:18px; border-bottom:0; }
+.batch-setup summary { padding-block:14px 0; }
+.batch-setup[open] summary { padding-bottom:10px; }
+.mailbox-layout { gap:20px; }
+.mailbox-run-note { margin-top:22px; }
+.mailbox-disclosure > summary { padding:18px 22px; }
+.mailbox-tool .detail-content { padding:20px; }
+.mailbox-tool .mailbox-link { font-size:14px; }
+.mailbox-link-actions { gap:14px; font-size:13px; }
+.mailbox-tool fieldset { width:min(100%,22.5rem); }
+.mailbox-tool .segmented { grid-template-columns:1fr 1.18fr; }
+.mailbox-tool .segmented span { height:100%; font-size:13px; padding:6px; text-align:center; }
+.mailbox-tool .script-step pre { margin:0; padding:16px; }
+.case-layout { gap:20px; }
+.case-modes { padding-top:12px; }
+.case-editor #caseResult { background:var(--porcelain); }
+.case-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.case-options span { background:white; min-height:44px; }
+.case-modes .case-label { font-size:14px; }
+.case-options + .case-label { margin-top:24px; }
+.privacy-editor .panel-title { margin-bottom:14px; }
+.privacy-editor .actions { margin-top:16px; }
+.privacy-editor button { min-height:41px; }
+@media(max-width:1120px) {
+    .batch-workspace { grid-template-columns:minmax(0,1fr); }
+    .batch-preview-link { display:inline-flex; align-items:center; min-height:36px; }
+    .batch-output { position:static; }
+    .tool-page .masthead-text { max-width:72%; }
+}
+@media(max-width:920px) {
+    .case-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .tool-page .masthead-text { max-width:85%; }
+    .tool-page .masthead::after { background:linear-gradient(90deg,#f5f9fff5,#f5f9ffde 63%,#f5f9ff22); }
+    .tool-page .masthead p { max-width:42ch; }
+    .mailbox-tool .masthead-text { max-width:65%; }
+    .mailbox-tool .masthead h1 { text-wrap:balance; }
+}
+@media(max-width:760px) {
+    .tool-page .masthead { min-height:155px; padding-block:22px 46px; }
+    .tool-page .masthead h1 { font-size:27px; }
+    .tool-page .masthead p { font-size:13px; }
+    .tool-page .masthead-text { max-width:80%; }
+    .tool-page .masthead::after { background:linear-gradient(90deg,#f5f9fff5,#f5f9ffe6 54%,transparent 91%); }
+    .tool-page .masthead p { max-width:37ch; margin-top:7px; }
+    .tool-page .masthead h1 { text-wrap:balance; }
+    .tool-page .landscape { object-position:24% 34%; }
+    .tool-page :is(.batch-picker,.batch-output,.privacy-editor,.mailbox-settings,.case-source,.case-output) { padding:16px; }
+    .mailbox-disclosure > summary,.mailbox-tool .detail-content { padding:16px; }
+    .tool-page input[type=email],.tool-page textarea,.batch-search input { font-size:16px; }
+    .tool-page :is(.case-options,.segmented) span { padding-inline:4px; }
+    .case-phone-options span { font-size:clamp(11px,3.45vw,13px); }
+    .case-layout { gap:14px; }
+    .case-modes { padding-top:0; }
+    .case-options + .case-label { margin-top:12px; }
+    .case-source > label { min-height:24px; }
+    .case-editor textarea { min-height:84px; height:94px; }
+    .case-editor:has(.case-phone-options input:checked) textarea { height:64px; min-height:58px; }
+    .case-options span { padding-block:3px; }
+    .case-result-heading { margin-top:-4px; }
+    .tool-page :is(.batch-app,.batch-actions button,.batch-setup-header button) { min-height:44px; }
+}
