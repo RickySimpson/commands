@@ -3,9 +3,10 @@
 // Keep the same icon paths for navigation, inline actions and keyboard dialogs.
 const toolbox = (() => {
     const paths = {
+        layers: 'm2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
         all: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
         star: 'm12 2.5 2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.5l-5.88 3.11 1.12-6.55-4.76-4.64 6.58-.96z',
-        shell: 'M5.2 4H22l-3.2 16H2zM9 8l4 4-5.5 3.5M12.5 16h3',
+        shell: 'M5 5l8 7-8 7M12.5 19H19',
         terminal: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM6 9l3 3-3 3m6 0h5',
         wrench: 'M21 6a6 6 0 0 1-7.7 7.5l-7.1 7.1a2 2 0 0 1-2.8-2.8l7.1-7.1A6 6 0 0 1 18 3l-4 4 3 3z',
         update: 'M20.5 10a8.5 8.5 0 0 0-14-4L3 9m0-5v5h5M3.5 14a8.5 8.5 0 0 0 14 4l3.5-3m0 5v-5h-5',
@@ -22,6 +23,7 @@ const toolbox = (() => {
         sliders: 'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.4 2.4 0 1 1-4.8 0A2.4 2.4 0 1 1 11 7Zm7 10a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 1 1 4.8 0Z',
         copy: 'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM5 16a2 2 0 0 1-2-2V5q0-2 2-2h9a2 2 0 0 1 2 2',
         check: 'm4 12 5 5L20 6',
+        wrap: 'M3 5h18M3 10h14a4 4 0 0 1 0 8h-5m3-3-3 3 3 3M3 15h4',
         down: 'm6 9 6 6 6-6',
         right: 'm9 6 6 6-6 6',
         link: 'M9 15l6-6m-4-2 2.5-2.5a4.95 4.95 0 1 1 7 7L18 14m-5 3-2.5 2.5a4.95 4.95 0 0 1-7-7L6 10',
@@ -48,23 +50,19 @@ const toolbox = (() => {
     const workspace = document.querySelector('.workspace');
     const drawer = byId('menuDialog');
     const shortcuts = byId('shortcutDialog');
-    const narrow = matchMedia('(max-width: 760px)');
+    const narrow = matchMedia('(max-width: 1120px)');
     const collapse = byId('collapse');
 
     function setupNavigation() {
         document.querySelectorAll('[data-icon]').forEach(control => {
             control.prepend(icon(control.dataset.icon));
         });
+        sidebar.querySelector('.sidebar-head').prepend(sidebar.querySelector('.library-label'));
         const favorites = byId('favoritesOnly') || sidebar.querySelector('.library-favorites-link');
         const all = byId('filters').firstElementChild;
         for (const control of byId('filters').children) {
             const key = control === all ? 'all' : control.textContent;
             control.prepend(icon(categories[key]));
-            const count = document.createElement('span');
-            count.className = 'nav-count';
-            count.setAttribute('aria-hidden', 'true');
-            count.textContent = key === 'all' ? Object.values(commands).flat().length : commands[key].length;
-            control.append(count);
         }
         for (const control of sidebar.querySelectorAll('#filters > *, .library-tool-link, #favoritesOnly, .library-favorites-link, #shortcuts')) {
             const text = [...control.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
@@ -136,31 +134,9 @@ const toolbox = (() => {
         }
     });
 
-    // Update lighting only in response to a pointer, with no ambient render loop.
-    function setupDepth() {
-        if (!matchMedia('(hover:hover) and (pointer:fine)').matches || navigator.hardwareConcurrency < 4) return;
-        const reduced = matchMedia('(prefers-reduced-motion:reduce)');
-        const masthead = document.querySelector('.masthead');
-        let frame = 0;
-        masthead.addEventListener('pointermove', event => {
-            if (reduced.matches || frame) return;
-            frame = requestAnimationFrame(() => {
-                frame = 0;
-                const rect = masthead.getBoundingClientRect();
-                masthead.style.setProperty('--x', (event.clientX - rect.left) / rect.width - .5);
-                masthead.style.setProperty('--y', (event.clientY - rect.top) / rect.height - .5);
-            });
-        });
-        masthead.addEventListener('pointerleave', () => {
-            cancelAnimationFrame(frame);
-            frame = 0;
-            masthead.style.removeProperty('--x');
-            masthead.style.removeProperty('--y');
-        });
-    }
     document.addEventListener('DOMContentLoaded', () => {
         setupNavigation();
-        setupDepth();
+
         document.body.classList.add('ready');
     });
     return { icon, categories };

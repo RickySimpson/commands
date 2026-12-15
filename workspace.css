@@ -32,13 +32,6 @@ dialog::backdrop { background:#0c214755; backdrop-filter:blur(4px); }
 @media(prefers-reduced-motion:no-preference) {
     /* Let each destination animate on arrival, including deep links and redirects. */
     .sidebar .library-tool-link[aria-current=page] { animation:arrive .22s var(--ease); }
-    .masthead-text { animation:reveal .42s var(--ease); }
-    .search-panel { animation:rise .41s var(--ease); }
-    .ready .sidebar :is([aria-pressed=true],[aria-current=page]) .glyph { animation:select .24s var(--spring); }
-    .category-section:nth-child(2) { animation-delay:30ms; }
-    .category-section:nth-child(3) { animation-delay:55ms; }
-    .category-section { animation-fill-mode:backwards; }
-    .category-section .command-list:not([hidden]) { animation:reveal .21s var(--ease); }
     .batch-workspace,.mailbox-layout,.privacy-editor,.case-layout { animation:rise .31s var(--ease); }
     .case-status:not(:empty),.batch-status:not(:empty),#feedback:not(:empty),#copy-status.show { animation:reveal .21s var(--ease); }
     .privacy-editor #review:not([hidden]),details[open] > .detail-content { animation:emerge .25s var(--ease); }
@@ -53,13 +46,6 @@ dialog::backdrop { background:#0c214755; backdrop-filter:blur(4px); }
 }
 
 /* Utility workspaces */
-.tool-page .library { max-width:none; font-size:14px; background:linear-gradient(#f2f6fd, #fff 630px); }
-.tool-page .masthead { height:auto; min-height:clamp(188px,15vw,238px); padding-block:34px 56px; }
-.tool-page .masthead::after { background:linear-gradient(90deg,#f5f9fff7 2%,#f5f9ffda 43%,#f5f9ff00 64%); }
-.tool-page .masthead-text { max-width:min(590px,60%); margin-inline-start:max(0px,50% - 610px); }
-.tool-page .masthead h1 { font-size:clamp(30px,2.8vw,44px); line-height:1.15; letter-spacing:-.04em; }
-.tool-page .masthead p { font-size:14px; max-width:51ch; margin:10px 0 0; line-height:1.6; text-wrap:pretty; }
-.tool-page :is(.batch-workspace,.privacy-editor,.mailbox-workflow,.case-editor) { margin:-26px auto 0; position:relative; max-width:1220px; }
 .tool-page :is(.batch-picker,.batch-output,.privacy-editor,.mailbox-panel,.case-source,.case-output) {
     border:0; background:#fff; border-radius:14px;
     box-shadow:0 1px 3px #0d2b5610,0 16px 42px -19px #163d7b29,0 0 0 1px #233e680e;
@@ -134,25 +120,11 @@ dialog::backdrop { background:#0c214755; backdrop-filter:blur(4px); }
     .batch-workspace { grid-template-columns:minmax(0,1fr); }
     .batch-preview-link { display:inline-flex; align-items:center; min-height:36px; }
     .batch-output { position:static; }
-    .tool-page .masthead-text { max-width:72%; }
 }
 @media(max-width:920px) {
     .case-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .tool-page .masthead-text { max-width:85%; }
-    .tool-page .masthead::after { background:linear-gradient(90deg,#f5f9fff5,#f5f9ffde 63%,#f5f9ff22); }
-    .tool-page .masthead p { max-width:42ch; }
-    .mailbox-tool .masthead-text { max-width:65%; }
-    .mailbox-tool .masthead h1 { text-wrap:balance; }
 }
 @media(max-width:760px) {
-    .tool-page .masthead { min-height:155px; padding-block:22px 46px; }
-    .tool-page .masthead h1 { font-size:27px; }
-    .tool-page .masthead p { font-size:13px; }
-    .tool-page .masthead-text { max-width:80%; }
-    .tool-page .masthead::after { background:linear-gradient(90deg,#f5f9fff5,#f5f9ffe6 54%,transparent 91%); }
-    .tool-page .masthead p { max-width:37ch; margin-top:7px; }
-    .tool-page .masthead h1 { text-wrap:balance; }
-    .tool-page .landscape { object-position:24% 34%; }
     .tool-page :is(.batch-picker,.batch-output,.privacy-editor,.mailbox-settings,.case-source,.case-output) { padding:16px; }
     .mailbox-disclosure > summary,.mailbox-tool .detail-content { padding:16px; }
     .tool-page input[type=email],.tool-page textarea,.batch-search input { font-size:16px; }
