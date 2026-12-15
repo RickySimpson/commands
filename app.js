@@ -4,20 +4,59 @@ const $ = id => document.getElementById(id);
 const searchInput = $('searchInput');
 const {icon, categories} = toolbox;
 const categoryControls = [];
-const shortSearch = matchMedia('(max-width: 980px)');
-const fullHint = searchInput.placeholder;
-function updateSearchHint() {
-    searchInput.placeholder = shortSearch.matches ? 'Search commands…' : fullHint;
+const inlineDetails = matchMedia('(max-width: 899px)');
+const results = $('commandsContainer');
+let selection = null;
+function placePanel() {
+    if (!selection) return;
+    const {card, panel} = selection;
+    (inlineDetails.matches ? card : $('detailHost')).append(panel);
+    alpineRibbon.attach(card, panel, inlineDetails.matches, true);
 }
-updateSearchHint();
-shortSearch.addEventListener('change', updateSearchHint);
-const searchPanel = document.querySelector('.search-panel');
-if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-        searchPanel.classList.toggle('pinned', !entry.isIntersecting);
-    }, { rootMargin:'-44px 0px 0px' });
-    observer.observe(document.querySelector('.masthead'));
+inlineDetails.addEventListener('change', placePanel);
+function dismiss(instant = false, restoreFocus = false) {
+    if (!selection) return;
+    const {card, toggle, panel} = selection;
+    selection = null;
+    toggle.setAttribute('aria-expanded','false');
+    if (restoreFocus) toggle.focus({preventScroll:true});
+    panel.inert = true;
+    alpineRibbon.close(instant, () => {
+        // Keep the blue source and its measured seam until the fold returns.
+        card.classList.remove('selected');
+        panel.hidden = true;
+        panel.inert = false;
+        card.append(panel);
+    });
 }
+function selectCommand(card, panel, keyboard = false) {
+    const toggle = card.querySelector('.row-toggle');
+    if (selection?.card === card) {
+        dismiss(false, true);
+        return;
+    }
+    const swap = !!selection;
+    dismiss(true);
+    // A second tap can reopen a row while its previous close is reversing.
+    alpineRibbon.finish();
+    selection = {card, panel, toggle};
+    card.classList.add('selected');
+    toggle.setAttribute('aria-expanded','true');
+    if (!inlineDetails.matches) $('detailHost').append(panel);
+    panel.hidden = false;
+    if (inlineDetails.matches) {
+        card.scrollIntoView({block:card.offsetHeight > innerHeight - 80 ? 'start' : 'nearest'});
+    } else {
+        const row = toggle.getBoundingClientRect();
+        const area = results.getBoundingClientRect();
+        if (row.top < area.top || row.bottom > area.bottom) {
+            results.scrollTop += row.top - area.top - (area.height - row.height)/2;
+        }
+    }
+    alpineRibbon.attach(card, panel, inlineDetails.matches, false, swap);
+    if (keyboard) panel.focus({preventScroll:true});
+}
+
 const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const entries = Object.entries(commands).flatMap(([category, items]) => items.map(item => ({
     ...item, category, id: slug(category + '-' + item.name)
@@ -58,12 +97,14 @@ async function copyText(text, success, control) {
         if (!navigator.clipboard) throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(text);
         announce(success, 2100);
+        if (control?.closest('.row-details,.selected')) alpineRibbon.flash();
         if (control) {
-            control.replaceChildren(icon('check'));
+            const main = control.classList.contains('copy-main');
+            control.replaceChildren(icon('check'), main ? 'Copied' : '');
             control.classList.add('copied');
             clearTimeout(control.copyTimer);
             control.copyTimer = setTimeout(() => {
-                control.replaceChildren(icon('copy'));
+                control.replaceChildren(icon('copy'), main ? 'Copy command' : '');
                 control.classList.remove('copied');
             }, 1800);
         }
@@ -125,10 +166,7 @@ function renderRow(item) {
     const panel = element('div', 'row-details');
     panel.id = item.id + '-details';
     panel.hidden = true;
-    const toggle = button('', 'Details: ' + item.name, () => {
-        panel.hidden = !panel.hidden;
-        toggle.setAttribute('aria-expanded', String(!panel.hidden));
-    });
+    const toggle = button('', 'Details: ' + item.name, event => selectCommand(card, panel, event.detail === 0));
     toggle.className = 'row-toggle';
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', panel.id);
@@ -144,11 +182,12 @@ function renderRow(item) {
         if (favorites.has(item.id)) favorites.delete(item.id); else favorites.add(item.id);
         savePreference('commandFavorites', JSON.stringify([...favorites]));
         favorite.classList.add('toggled');
+        panelFavorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
         favorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
         if (favoritesOnly) {
             renderCommands();
             const nextFavorite = document.querySelector('.favorite-btn');
-            (nextFavorite || (matchMedia('(max-width:760px)').matches ? searchInput : $('favoritesOnly'))).focus();
+            (nextFavorite || (matchMedia('(max-width:1120px)').matches ? searchInput : $('favoritesOnly'))).focus();
         }
     });
     favorite.append(icon('star'));
@@ -161,7 +200,8 @@ function renderRow(item) {
     actions.append(copy);
     header.append(favorite, toggle, actions);
     const badges = element('div', 'badges');
-    badgesFor(item).forEach(tag => badges.append(element('span', 'badge' + (/restart|Interrupts|Changes/.test(tag) ? ' attention' : ''), tag)));
+    const [shell,...tags] = badgesFor(item);
+    tags.forEach(tag => badges.append(element('span', 'badge' + (/restart|Interrupts|Changes/.test(tag) ? ' attention' : ''), tag)));
     const pre = element('pre');
     pre.tabIndex = 0;
     pre.setAttribute('aria-label', 'Command: ' + item.name);
@@ -185,21 +225,64 @@ function renderRow(item) {
         wrap.setAttribute('aria-pressed', String(!unwrapped));
     });
     wrap.setAttribute('aria-pressed', 'true');
-    footer.append(link, docs, wrap);
-    panel.append(element('p', 'command-description', item.description), pre, badges, footer);
+    wrap.className = 'wrap-button';
+    const heading = element('div','detail-heading');
+    const type = element('span','detail-type',shell);
+    type.prepend(icon(shell === 'Command Prompt' ? 'terminal' : 'shell'));
+    const controls = element('div','detail-tools');
+    const panelFavorite = button('', 'Favorite: ' + item.name, () => favorite.click());
+    panelFavorite.className = 'icon-button favorite-btn';
+    panelFavorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
+    panelFavorite.append(icon('star'));
+    const close = button('', 'Close command details', () => dismiss(false, true));
+    close.className = 'icon-button close-details';
+    close.append(icon('close'));
+    controls.append(panelFavorite, close);
+    heading.append(type, controls);
+    const title = element('h2','detail-title',titleText);
+    title.id = 'title-' + card.id;
+    const text = element('div','detail-text');
+    text.append(title,element('p','command-description',item.description));
+    const codeSurface = element('div','code-surface');
+    codeSurface.append(pre);
+    const long = item.command.length > 32 || item.command.includes('\n');
+    panel.classList.toggle('long-code',long);
+    panel.classList.toggle('long-title', titleText.length > 24 || item.description.length > 63);
+    panel.setAttribute('role','region');
+    panel.setAttribute('aria-labelledby',title.id);
+    panel.tabIndex = -1;
+    const mainCopy = button('Copy command','Copy command: ' + item.name,() => copyText(item.command,'Copied ' + titleText, mainCopy));
+    mainCopy.className = 'copy-main';
+    mainCopy.prepend(icon('copy'));
+    footer.append(link, docs, mainCopy);
+    panel.append(heading, text, codeSurface);
+    if (long) badges.append(wrap);
+    else {
+        // Short commands can also wrap on a phone or at high zoom.
+        const updateWrap = () => {
+            wrap.title = wrap.textContent;
+            wrap.replaceChildren(icon('wrap'));
+        };
+        updateWrap();
+        wrap.addEventListener('click', updateWrap);
+        controls.prepend(wrap);
+    }
+    if (badges.childElementCount) panel.append(badges);
+    panel.append(footer);
     card.append(header, panel);
     if (item.reviewed) panel.append(element('p', 'reviewed', 'Docs reviewed ' + item.reviewed));
     return card;
 }
-// Keep the first result visible when searching from a scrolled list.
 function searchCommands() {
-    if (searchPanel.classList.contains('pinned')) {
-        const resultsTop = document.querySelector('.results-toolbar').getBoundingClientRect().top;
-        window.scrollBy(0, Math.min(0, resultsTop - searchPanel.offsetHeight));
-    }
     renderCommands();
+    if (inlineDetails.matches && results.getBoundingClientRect().top < 64) {
+        document.querySelector('.index-plane').scrollIntoView({block:'start'});
+    }
 }
 function renderCommands() {
+    dismiss(true);
+    alpineRibbon.finish();
+    results.scrollTop = 0;
     const query = searchInput.value.trim().toLowerCase();
     const terms = query.split(/\s+/).filter(Boolean);
     const matches = entries.filter(item => (activeFilter === 'all' || item.category === activeFilter) &&
@@ -218,7 +301,9 @@ function renderCommands() {
         const fold = button('', '', () => {
             const open = fold.getAttribute('aria-expanded') === 'true';
             fold.setAttribute('aria-expanded', String(!open));
+            if (open && grid.contains(selection?.card || null)) dismiss(true);
             grid.hidden = open;
+            alpineRibbon.refresh();
             const note = section.querySelector('.workflow-note');
             if (note) note.hidden = open;
         });
@@ -226,6 +311,7 @@ function renderCommands() {
         fold.setAttribute('aria-expanded','true');
         heading.append(fold);
         header.append(heading);
+        fold.title = 'Collapse or expand ' + category;
         const workflow = ['Windows Repair', 'Windows Update'].includes(category);
         const grid = element(workflow ? 'ol' : 'div', 'command-list' + (workflow ? ' workflow' : ''));
         items.forEach(item => {
@@ -244,6 +330,8 @@ function renderCommands() {
         container.append(section);
     }
     const filtered = query || activeFilter !== 'all' || favoritesOnly;
+    // A single category already displays its name and count in the heading.
+    $('resultCount').classList.toggle('sr-only', !query && !favoritesOnly && activeFilter !== 'all');
     $('resultCount').textContent = filtered ? `${matches.length} of ${entries.length} commands · ${activeFilter === 'all' ? 'All categories' : activeFilter}${favoritesOnly ? ' · Favorites' : ''}` : '';
     $('catalogSummary').textContent = `${entries.length} commands across ${Object.keys(commands).length} categories`;
     $('filters').closest('aside').classList.toggle('favorites-active', favoritesOnly);
@@ -329,11 +417,7 @@ function revealHash() {
     $('favoritesOnly').setAttribute('aria-pressed', 'false');
     setFilter(item.category);
     const card = $(item.id);
-    card.querySelector('.row-details').hidden = false;
-    const toggle = card.querySelector('.row-toggle');
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.focus({preventScroll:true});
-    card.scrollIntoView({block:'start'});
+    selectCommand(card, card.querySelector('.row-details'));
 }
 window.addEventListener('hashchange', revealHash);
 document.addEventListener('keydown', event => {
@@ -343,9 +427,10 @@ document.addEventListener('keydown', event => {
         ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
         event.preventDefault(); searchInput.focus();
     }
-    if (['ArrowUp','ArrowDown'].includes(event.key) && (document.activeElement === searchInput || document.activeElement.matches('.row-toggle'))) {
+    const onDetails = selection && document.activeElement === selection.panel;
+    if (['ArrowUp','ArrowDown'].includes(event.key) && (onDetails || document.activeElement === searchInput || document.activeElement.matches('.row-toggle'))) {
         const rows = [...document.querySelectorAll('.command-list:not([hidden]) .row-toggle')];
-        const current = rows.indexOf(document.activeElement);
+        const current = rows.indexOf(onDetails ? selection.toggle : document.activeElement);
         const next = current + (event.key === 'ArrowDown' ? 1 : -1);
         event.preventDefault();
         if (next < 0) searchInput.focus();
@@ -360,13 +445,8 @@ document.addEventListener('keydown', event => {
         return;
     }
     if (event.key === 'Escape') {
-        if (document.activeElement === searchInput) clearSearch();
-        const row = document.activeElement.closest('.command-row');
-        const toggle = row?.querySelector('.row-toggle[aria-expanded=true]');
-        if (toggle) {
-            toggle.click();
-            toggle.focus();
-        }
+        if (document.activeElement === searchInput && searchInput.value) clearSearch();
+        else if (selection) dismiss(false, true);
     }
 });
 function setOptions(open) {
@@ -379,7 +459,7 @@ function dismissOptions(event) {
 }
 document.addEventListener('click', dismissOptions);
 document.addEventListener('focusin', dismissOptions);
-for (const [id, className, defaultValue] of [['showCode','show-code',true], ['denseRows','compact',false]]) {
+for (const [id, className, defaultValue] of [['showCode','show-code',false], ['denseRows','compact',false]]) {
     const input = $(id);
     const key = 'toolkit.' + id;
     try { input.checked = (localStorage.getItem(key) ?? String(defaultValue)) === 'true'; }
@@ -388,8 +468,14 @@ for (const [id, className, defaultValue] of [['showCode','show-code',true], ['de
     input.addEventListener('change', () => {
         document.body.classList.toggle(className,input.checked);
         savePreference(key, String(input.checked));
+        alpineRibbon.refresh();
     });
 }
 $('noResults').prepend(icon('empty'));
 renderCommands();
 revealHash();
+// The desktop starting pose is the real second PowerShell command. Fragment links take precedence.
+if (!location.hash && !inlineDetails.matches && !searchInput.value) {
+    const initial = $('powershell-get-installed-printers');
+    if (initial) selectCommand(initial, initial.querySelector('.row-details'));
+}
