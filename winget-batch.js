@@ -1,4 +1,4 @@
-(() => {
+export default function mountWinget() {
     'use strict';
 
     const appList = document.getElementById('batchApps');
@@ -6,6 +6,8 @@
     const clearSearch = document.getElementById('clearAppSearch');
     const preview = document.getElementById('batchCommands');
     const count = document.getElementById('batchCount');
+    const empty = document.getElementById('batchEmpty');
+    const searchStatus = document.getElementById('appSearchStatus');
     const clear = document.getElementById('batchClear');
     const copy = document.getElementById('batchCopy');
     const status = document.getElementById('batchStatus');
@@ -87,8 +89,8 @@
             panel.hidden = !panel.querySelector('.batch-app:not([hidden])');
         }
         clearSearch.hidden = !search.value;
-        document.getElementById('batchEmpty').hidden = matches !== 0;
-        document.getElementById('appSearchStatus').textContent = query ? `${matches} matching ${matches === 1 ? 'app' : 'apps'}` : '';
+        empty.hidden = matches !== 0;
+        searchStatus.textContent = query ? `${matches} matching ${matches === 1 ? 'app' : 'apps'}` : '';
     }
     search.addEventListener('input', filterApps);
     clearSearch.addEventListener('click', () => {
@@ -125,4 +127,4 @@
     window.addEventListener('pageshow', update);
     window.addEventListener('pageshow', filterApps);
     update();
-})();
+}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <style>@view-transition { navigation: auto; }</style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Ricky's searchable Windows, PowerShell, and Microsoft 365 command reference, with a Winget Batch Install tool.">
   <meta name="theme-color" content="#f6f8fc">
@@ -12,12 +12,14 @@
   <link rel="preload" as="image" href="assets/summits.webp">
   <link rel="stylesheet" href="styles.css?v=8f5cbeab114b">
   <link rel="stylesheet" href="workspace.css?v=ef80e398e72b">
-  <link rel="stylesheet" href="alpine.css?v=7d0caac8298b">
-  <script src="scene.js?v=2c701f4ec67e" defer></script>
-  <script src="workspace.js?v=ada17c3ea514" defer></script>
+  <link rel="stylesheet" href="alpine.css?v=5550dee2497b">
+  <script src="scene.js?v=f700d6b8b722" defer></script>
+  <script src="workspace.js?v=edbfdcc0b3b5" defer></script>
   <script src="commands.js?v=63624add30c7" defer></script>
-  <script src="ribbon.js?v=fe9b7be4d0b5" defer></script>
-  <script src="app.js?v=860433166ce0" defer></script>
+  <link rel="modulepreload" data-support href="ribbon.js?v=213f8df8d2fd">
+  <link rel="modulepreload" data-view href="app.js?v=76a55123a0a2">
+  <link rel="modulepreload" data-catalog href="view-catalog.js?v=888569eb2680" fetchpriority="low">
+  <script src="library-navigation.js?v=6cd704283dc4" defer></script>
 </head>
 <body class="reference-page">
   <a class="skip-link" href="#commandsContainer">Skip to commands</a>
@@ -35,7 +37,7 @@
         </div>
         <span class="library-label" data-icon="layers">Library</span>
         <nav id="filters" aria-label="Command categories"></nav>
-        <button type="button" id="favoritesOnly" aria-pressed="false" data-icon="star">Favorites</button>
+        <a id="favoritesOnly" class="library-favorites-link" href="index.html#favorites" data-icon="star">Favorites</a>
         <p class="nav-label tool-label">Tools</p>
         <a class="library-tool-link" href="shared-mailbox-automapping.html" data-icon="mail">Shared mailbox</a>
         <a class="library-tool-link" href="convert-case.html" data-icon="case">Convert Case</a>
@@ -75,6 +77,7 @@
         <canvas id="ribbon" aria-hidden="true"></canvas>
         <noscript><p>This reference needs JavaScript to display and search commands. Please enable JavaScript and reload.</p></noscript>
       </div>
+      <!-- end workspace -->
     </div>
   </div>
   <div id="copyStatus" role="status" aria-live="polite" aria-atomic="true"></div>

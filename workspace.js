@@ -47,7 +47,7 @@ const toolbox = (() => {
 
     const byId = id => document.getElementById(id);
     const sidebar = document.querySelector('.sidebar');
-    const workspace = document.querySelector('.workspace');
+    const workspace = document.querySelector('.container');
     const drawer = byId('menuDialog');
     const shortcuts = byId('shortcutDialog');
     const narrow = matchMedia('(max-width: 1120px)');
@@ -97,17 +97,30 @@ const toolbox = (() => {
         if (success) status.prepend(icon('check'));
     }
 
-    function setupNavigation() {
-        document.querySelectorAll('[data-icon]').forEach(control => {
+    function decorate(root) {
+        root.querySelectorAll('[data-icon]').forEach(control => {
             control.prepend(icon(control.dataset.icon));
         });
-        sidebar.querySelector('.sidebar-head').prepend(sidebar.querySelector('.library-label'));
-        const favorites = byId('favoritesOnly') || sidebar.querySelector('.library-favorites-link');
-        const all = byId('filters').firstElementChild;
-        for (const control of byId('filters').children) {
-            const key = control === all ? 'all' : control.textContent;
-            control.prepend(icon(categories[key]));
+        if (navigator.platform.includes('Mac')) {
+            root.querySelectorAll('.key-combo').forEach(key => { key.textContent = '⌘ K'; });
         }
+    }
+
+    function setupNavigation() {
+        const nav = byId('filters');
+        for (const category of ['all', ...Object.keys(commands)]) {
+            const link = document.createElement('a');
+            const slug = category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            link.href = 'index.html' + (category === 'all' ? '' : '#category-' + slug);
+            link.textContent = category === 'all' ? 'All commands' : category;
+            link.dataset.category = category;
+            link.dataset.icon = categories[category];
+            nav.append(link);
+        }
+        decorate(document);
+        sidebar.querySelector('.sidebar-head').prepend(sidebar.querySelector('.library-label'));
+        const favorites = byId('favoritesOnly');
+        const all = nav.firstElementChild;
         for (const control of sidebar.querySelectorAll('#filters > *, .library-tool-link, #favoritesOnly, .library-favorites-link, #shortcuts')) {
             const text = [...control.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
             const label = document.createElement('span');
@@ -115,15 +128,13 @@ const toolbox = (() => {
             label.textContent = text.textContent.trim();
             text.replaceWith(label);
         }
-        const nav = byId('filters');
         const section = document.createElement('p');
         section.className = 'nav-label';
         section.textContent = 'Categories';
         nav.before(all, favorites, section);
         all.classList.add('all-link');
-        if (navigator.platform.includes('Mac')) {
-            document.querySelectorAll('.key-combo').forEach(key => { key.textContent = '⌘ K'; });
-        }
+        // Keep navigation outside either workspace during a crossfade.
+        workspace.insertBefore(sidebar, workspace.querySelector('.workspace'));
         restoreNavigation();
     }
 
@@ -147,7 +158,7 @@ const toolbox = (() => {
     function closeDrawer() {
         if (!drawer.open) return;
         drawer.close();
-        workspace.prepend(sidebar);
+        workspace.querySelector('.view').before(sidebar);
         byId('openMenu').focus({preventScroll:true});
     }
     byId('openMenu').addEventListener('click', () => {
@@ -160,7 +171,7 @@ const toolbox = (() => {
         closeDrawer();
     });
     drawer.addEventListener('click', event => {
-        if (event.target === drawer || event.target.closest('#filters button,.all-link,#favoritesOnly')) closeDrawer();
+        if (event.target === drawer) closeDrawer();
     });
     window.addEventListener('pagehide', closeDrawer);
     narrow.addEventListener('change', () => {
@@ -189,10 +200,5 @@ const toolbox = (() => {
         }
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
-        setupNavigation();
-
-        document.body.classList.add('ready');
-    });
-    return { icon, categories, copyFeedback };
+    return { icon, categories, copyFeedback, setupNavigation, decorate, closeDrawer, hideTip };
 })();

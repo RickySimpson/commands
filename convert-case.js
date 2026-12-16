@@ -1,4 +1,4 @@
-(() => {
+export default function mountCase() {
     'use strict';
 
     const input = document.getElementById('caseInput');
@@ -85,4 +85,4 @@
 
     window.addEventListener('pageshow', update);
     update();
-})();
+}

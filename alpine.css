@@ -72,7 +72,7 @@
     display:grid; grid-template-columns:var(--side) var(--list) var(--span) minmax(0,1fr);
     align-items:center; min-height:100dvh; padding-left:var(--air);
 }
-.workspace.collapsed { --side:64px; --list:clamp(335px,32vw,780px); }
+.container.collapsed { --side:64px; --list:clamp(335px,32vw,780px); }
 .mobile-header { display:flex; position:absolute; z-index:4; left:var(--edge); top:3.5dvh; align-items:center; }
 .brand { display:flex; align-items:center; color:#060e38; text-decoration:none; font-size:clamp(22px,1.82vw,44px); font-weight:800; line-height:1.05; letter-spacing:-.04em; gap:.71vw; }
 .brand:hover { text-decoration:none; }
@@ -244,7 +244,7 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
 }
 .long-code .card-footer,.long-title .card-footer { margin-top:.6em; }
 .wrap-button { margin-left:auto; color:#12347b; font-size:.88em; background:#ffffff88; min-height:30px; border-color:#b1c7e6; }
-#ribbon { position:fixed; z-index:5; inset:0 auto auto 0; pointer-events:none; }
+#ribbon { position:absolute; z-index:5; inset:0 auto auto 0; pointer-events:none; }
 .scene-status:not(:empty) { position:fixed; bottom:4dvh; left:50%; translate:-50% 0; z-index:12; color:white; background:#07183b; padding:10px 18px; border-radius:10px; }
 
 /* The seams anchor the projected ribbon to each transformed edge. */
@@ -415,28 +415,18 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
 .tool-page .library :is(button.primary,#batchCopy,#copyResult):enabled:hover,.copy-main:hover:enabled { background:#0639cb; }
 .card-footer button.copied:is(:hover,:enabled) { background:#dbfff0; color:#015038; box-shadow:inset 0 1px 1px white,0 2px 0 #41967f,0 4px 10px -4px #02493f44; }
 .tool-page .batch-search button { background:none; color:var(--blue); border:0; }
-/* Cross-document navigation leaves the landscape, brand and rail live.
-   Only the outgoing and incoming work surfaces move. */
+/* Only the first visit needs an entrance. Route motion lives on the view wrapper. */
+.view { display:flow-root; }
+.view.reference-page { overflow:clip; }
+.view[inert] { position:fixed; pointer-events:none; }
 @keyframes settle { from { opacity:.35; translate:0 14px; } }
 @keyframes foreground-in { from { transform:translateY(16px); } }
-@keyframes enter-work { from { opacity:0; translate:13px 4px; scale:.991; } }
-@keyframes leave-work { to { opacity:0; translate:-10px 1px; scale:.987; } }
 @media(prefers-reduced-motion:no-preference) {
     .arrival:not(.quiet) .index-plane { animation:settle .42s var(--ease); }
     .arrival:not(.quiet) .search-panel,.arrival:not(.quiet) .tool-page .library { animation:settle .34s var(--ease); }
     .arrival:not(.quiet) .boughs { animation:foreground-in .72s var(--ease); }
-    html:not(.quiet) .tool-page .library { view-transition-name:utility; }
-    html:not(.quiet) .reference-page .workspace { view-transition-name:commands; }
-    html:not(.quiet) .workspace > .sidebar { view-transition-name:navigation; }
-    ::view-transition-group(*) { animation-duration:.24s; }
-    ::view-transition-old(*) { animation:leave-work .14s ease-in both; }
-    ::view-transition-new(*) { animation:enter-work .24s var(--ease) both; }
-    ::view-transition-group(navigation) { z-index:2; animation:none; }
-    ::view-transition-old(navigation) { animation:none; opacity:0; }
-    ::view-transition-new(navigation) { animation:none; }
 }
-:root { view-transition-name:none; }
-.quiet .workspace :is(.sidebar,.search-panel,.index-plane,#detailHost) { transform:none; }
+.quiet .container :is(.sidebar,.search-panel,.index-plane,#detailHost) { transform:none; }
 .quiet *, .quiet *::after, .quiet *::before { animation:none!important; transition:none!important; }
 .focused .boughs { opacity:.55; }
 .focused .valley { filter:saturate(.8); }
@@ -454,8 +444,8 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
     .sidebar :is(#filters > *, .all-link, .library-tool-link, .library-favorites-link, #favoritesOnly,#shortcuts) { gap:9px; }
 }
 @media(max-width:1120px) {
-    .workspace > .sidebar { display:none; }
-    .workspace,.workspace.collapsed { --side:0px; --air:0px; --list:37vw; --span:6vw; }
+    .container > .sidebar { display:none; }
+    .container,.container.collapsed { --side:0px; --air:0px; --list:37vw; --span:6vw; }
     .mobile-header { top:4dvh; left:2vw; gap:6px; }
     #openMenu { display:inline-flex; align-items:center; justify-content:center; width:40px; min-height:40px; color:#071232; }
     #openMenu .glyph { width:23px; height:auto; }
@@ -484,7 +474,7 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
     .detail-text { margin:0; }
     .detail-title { font-size:min(3vw,8dvh); }
     .card-footer { margin-top:5px; }
-    .workspace > .sidebar { max-height:74dvh; }
+    .container > .sidebar { max-height:74dvh; }
 }
 @media(max-width:899px) {
     /* The real detail region is attached to the selected row at this size. */
@@ -578,10 +568,10 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
         --navrow:clamp(28px,min(2.2vw,3.25dvh),47px);
     }
     .workspace { margin-inline:var(--edge); }
-    .workspace.collapsed { --list:clamp(334px,28vw,695px); }
+    .container.collapsed { --list:clamp(334px,28vw,695px); }
     .mobile-header { top:4.8dvh; left:calc(.72 * var(--edge)); }
-    .workspace > .sidebar {
-        position:fixed; top:50dvh; left:var(--edge); width:var(--side); margin:0; translate:0 -50%;
+    .container > .sidebar {
+        position:fixed; z-index:3; top:50dvh; left:var(--edge); width:var(--side); margin:0; translate:0 -50%;
         padding:.8vw min(.46vw,11px); font-size:clamp(.875rem,.13rem + .8vw,1.32rem);
         font-weight:670;
         transform:perspective(69vw) rotateY(25deg) rotateZ(1.7deg) scaleX(1.08) translateY(1.3%);
@@ -590,7 +580,7 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
         gap:clamp(6px,.48vw,12px); padding-inline:clamp(5px,.4vw,10px) 0;
     }
     .sidebar-head { padding-right:0; }
-    .workspace:not(.collapsed) .nav-name { white-space:normal; line-height:1.25; letter-spacing:-.028em; }
+    .container:not(.collapsed) .nav-name { white-space:normal; line-height:1.25; letter-spacing:-.028em; }
     .tool-page .library {
         --tool-text:clamp(.875rem,.52rem + .4vw,1.125rem);
         --tool-label:clamp(.8125rem,.48rem + .37vw,1.0625rem);
@@ -613,7 +603,7 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
     .tool-page .mailbox-tool fieldset { width:min(100%,26 * var(--tool-label)); }
     .tool-page .batch-workspace { grid-template-columns:minmax(0,1.8fr) minmax(332px,1fr); }
     .tool-page .batch-output { position:sticky; top:20px; }
-    .tool-page .collapsed .masthead { margin-left:clamp(110px,10.5vw,245px); }
+    .collapsed .tool-page .masthead { margin-left:clamp(110px,10.5vw,245px); }
     .search-panel {
         top:8dvh; left:calc(32.75vw - var(--edge)); width:34.5vw;
         height:clamp(48px,3.5vw,7.1dvh);

@@ -1,4 +1,4 @@
-(() => {
+export default function mountPrivacy(redactPrivateText) {
     'use strict';
     const byId = id => document.getElementById(id);
     const original = byId('original');
@@ -86,4 +86,5 @@
     });
     window.addEventListener('pagehide', reset);
     reset();
-})();
+    return { leave: reset };
+}

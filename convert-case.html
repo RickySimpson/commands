@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <style>@view-transition { navigation: auto; }</style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Change text case or format 10-digit phone numbers with periods, dashes, parentheses, or digits only in your browser.">
   <meta name="theme-color" content="#f6f8fc">
@@ -11,14 +11,15 @@
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/summits.webp">
   <link rel="stylesheet" href="styles.css?v=8f5cbeab114b">
-  <link rel="stylesheet" href="convert-case.css?v=e6015376ecf5">
+  <link rel="stylesheet" data-view href="convert-case.css?v=e6015376ecf5">
   <link rel="stylesheet" href="workspace.css?v=ef80e398e72b">
-  <link rel="stylesheet" href="alpine.css?v=7d0caac8298b">
-  <script src="scene.js?v=2c701f4ec67e" defer></script>
-  <script src="workspace.js?v=ada17c3ea514" defer></script>
+  <link rel="stylesheet" href="alpine.css?v=5550dee2497b">
+  <script src="scene.js?v=f700d6b8b722" defer></script>
+  <script src="workspace.js?v=edbfdcc0b3b5" defer></script>
   <script src="commands.js?v=63624add30c7" defer></script>
-  <script src="library-navigation.js?v=b343bb5d1a9c" defer></script>
-  <script src="convert-case.js?v=c3c3057c489f" defer></script>
+  <link rel="modulepreload" data-view href="convert-case.js?v=a1e54f3f1593">
+  <link rel="modulepreload" data-catalog href="view-catalog.js?v=888569eb2680" fetchpriority="low">
+  <script src="library-navigation.js?v=6cd704283dc4" defer></script>
 </head>
 <body class="tool-page">
   <a class="skip-link" href="#caseTool">Skip to Convert Case</a>
@@ -36,7 +37,7 @@
         </div>
         <span class="library-label" data-icon="layers">Library</span>
         <nav id="filters" aria-label="Command categories"></nav>
-        <a class="library-favorites-link" href="index.html#favorites" data-icon="star">Favorites</a>
+        <a id="favoritesOnly" class="library-favorites-link" href="index.html#favorites" data-icon="star">Favorites</a>
         <p class="nav-label tool-label">Tools</p>
         <a class="library-tool-link" href="shared-mailbox-automapping.html" data-icon="mail">Shared mailbox</a>
         <a class="library-tool-link" href="convert-case.html" aria-current="page" data-icon="case">Convert Case</a>
@@ -51,7 +52,7 @@
             <p class="case-intro">Choose a format to update the result as you type. Your text stays in your browser.</p>
           </div>
         </header>
-        <label class="mobile-category" for="toolCategory">Library<select id="toolCategory"></select></label>
+        <label class="mobile-category" for="convert-caseCategory">Library<select id="convert-caseCategory"></select></label>
         <div class="case-editor">
           <div class="case-layout">
             <div class="case-source">
@@ -103,6 +104,7 @@
           <noscript><p>Enable JavaScript to convert and copy text.</p></noscript>
         </div>
       </main>
+      <!-- end workspace -->
     </div>
   </div>
   <dialog id="menuDialog" aria-label="Library navigation"></dialog>
