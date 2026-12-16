@@ -2,8 +2,9 @@
 
 // A small CPU-projected ruled surface. Only the space between the two DOM
 // endpoints is rasterized. Both text runs stay selectable, accessible HTML.
-const alpineRibbon = (() => {
+export default function createRibbon() {
     const canvas = document.getElementById('ribbon');
+    const workspace = canvas.closest('.workspace');
     const ctx = canvas.getContext('2d');
     const list = document.getElementById('commandsContainer');
     const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
@@ -193,8 +194,11 @@ const alpineRibbon = (() => {
             canvas.hidden=true;
         } else {
             const h=Math.min(end.height, inline ? 60 : Math.max(r.height*2.6,72),130);
-            const s={x:r.left,y:r.top+r.height*.5,h:r.height};
-            const e={x:end.left,y:end.top+h*.5,h:h-1};
+            // Draw in the workspace's coordinates. A page transition moves
+            // the row, strip and code together without another projection.
+            const origin=workspace.getBoundingClientRect();
+            const s={x:r.left-origin.left,y:r.top-origin.top+r.height*.5,h:r.height};
+            const e={x:end.left-origin.left,y:end.top-origin.top+h*.5,h:h-1};
             const geometry=[s.x,s.y,s.h,e.x,e.y,e.h,progress,shine,devicePixelRatio];
             if (canvas.hidden || geometry.some((n,i)=>n!==current.geometry?.[i])) {
                 draw(s,e,inline,progress);
@@ -213,12 +217,12 @@ const alpineRibbon = (() => {
         schedule();
     }
     const observer=new ResizeObserver(schedule);
-    function finish() {
+    function finish(keepFrame = false) {
         cancelAnimationFrame(frame);
         frame=0;
         until=0;
         observer.disconnect();
-        canvas.hidden=true;
+        if (!keepFrame) canvas.hidden=true;
         if(current) {
             current.animation?.cancel();
             current.code.style.clipPath='';
@@ -298,4 +302,4 @@ const alpineRibbon = (() => {
     document.fonts.ready.then(schedule);
     canvas.hidden=true;
     return {attach, close, finish, flash, refresh};
-})();
+}

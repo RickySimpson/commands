@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <style>@view-transition { navigation: auto; }</style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Build and copy an Exchange Online PowerShell script to configure shared mailbox FullAccess, automapping, and Send As permissions for an individual delegate.">
   <meta name="theme-color" content="#f6f8fc">
@@ -11,14 +11,15 @@
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/summits.webp">
   <link rel="stylesheet" href="styles.css?v=8f5cbeab114b">
-  <link rel="stylesheet" href="mailbox.css?v=1666919ec946">
+  <link rel="stylesheet" data-view href="mailbox.css?v=18fd77ee3e48">
   <link rel="stylesheet" href="workspace.css?v=ef80e398e72b">
-  <link rel="stylesheet" href="alpine.css?v=7d0caac8298b">
-  <script src="scene.js?v=2c701f4ec67e" defer></script>
-  <script src="workspace.js?v=ada17c3ea514" defer></script>
+  <link rel="stylesheet" href="alpine.css?v=5550dee2497b">
+  <script src="scene.js?v=f700d6b8b722" defer></script>
+  <script src="workspace.js?v=edbfdcc0b3b5" defer></script>
   <script src="commands.js?v=63624add30c7" defer></script>
-  <script src="library-navigation.js?v=b343bb5d1a9c" defer></script>
-  <script src="mailbox.js?v=edf61d556bd9" defer></script>
+  <link rel="modulepreload" data-view href="mailbox.js?v=d5ec7ee764f4">
+  <link rel="modulepreload" data-catalog href="view-catalog.js?v=888569eb2680" fetchpriority="low">
+  <script src="library-navigation.js?v=6cd704283dc4" defer></script>
 </head>
 <body class="mailbox-page tool-page">
   <a class="skip-link" href="#mailboxTool">Skip to mailbox tool</a>
@@ -36,7 +37,7 @@
         </div>
         <span class="library-label" data-icon="layers">Library</span>
         <nav id="filters" aria-label="Command categories"></nav>
-        <a class="library-favorites-link" href="index.html#favorites" data-icon="star">Favorites</a>
+        <a id="favoritesOnly" class="library-favorites-link" href="index.html#favorites" data-icon="star">Favorites</a>
         <p class="nav-label tool-label">Tools</p>
         <a class="library-tool-link" href="shared-mailbox-automapping.html" aria-current="page" data-icon="mail">Shared mailbox</a>
         <a class="library-tool-link" href="convert-case.html" data-icon="case">Convert Case</a>
@@ -51,7 +52,7 @@
             <p>Build an Exchange Online script to grant Full Access and Send As.</p>
           </div>
         </header>
-        <label class="mobile-category tool-category" for="toolCategory">Library<select id="toolCategory"></select></label>
+        <label class="mobile-category tool-category" for="shared-mailbox-automappingCategory">Library<select id="shared-mailbox-automappingCategory"></select></label>
 
         <div class="mailbox-workflow">
           <div class="mailbox-layout">
@@ -139,10 +140,11 @@
         </div>
 
         <noscript><p>Enable JavaScript to generate and copy the mailbox scripts.</p></noscript>
+        <div id="copy-status" role="status" aria-live="polite" aria-atomic="true"></div>
       </main>
+      <!-- end workspace -->
     </div>
   </div>
-  <div id="copy-status" role="status" aria-live="polite" aria-atomic="true"></div>
   <dialog id="menuDialog" aria-label="Library navigation"></dialog>
   <dialog id="shortcutDialog" aria-labelledby="shortcutsTitle">
     <header><h2 id="shortcutsTitle">Keyboard shortcuts</h2><button type="button" class="icon-button" data-icon="close" aria-label="Close shortcuts"></button></header>

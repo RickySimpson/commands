@@ -7,7 +7,9 @@ const alpineScene = (() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const fine = matchMedia('(pointer: fine) and (hover: hover)');
     const lowPower = navigator.hardwareConcurrency < 4 || navigator.connection?.saveData;
-    const focusControls = document.querySelectorAll('[data-focus-mode]');
+    function syncFocus() {
+        document.querySelectorAll('[data-focus-mode]').forEach(box => { box.checked = focus; });
+    }
     const layer = (name, parent = scene) => {
         const node = document.createElement('div');
         node.className = name;
@@ -50,7 +52,7 @@ const alpineScene = (() => {
         root.classList.toggle('focused', focus);
         root.classList.toggle('quiet', focus || reduced.matches || !!lowPower);
         root.classList.toggle('paused', document.hidden);
-        focusControls.forEach(box => { box.checked = focus; });
+        syncFocus();
         window.dispatchEvent(new Event('scenechange'));
     }
     function toggle() {
@@ -65,7 +67,9 @@ const alpineScene = (() => {
     const status = layer('scene-status', document.body);
     status.id = 'sceneStatus';
     status.setAttribute('role', 'status');
-    focusControls.forEach(box => box.addEventListener('change', toggle));
+    document.addEventListener('change', e => {
+        if (e.target.matches('[data-focus-mode]')) toggle();
+    });
     document.addEventListener('keydown', e => {
         if (e.repeat || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey ||
             e.target.closest('input,textarea,select,[contenteditable]')) return;
@@ -92,5 +96,5 @@ const alpineScene = (() => {
     }, {passive:true});
     document.documentElement.addEventListener('pointerleave', rest);
     update();
-    return { get quiet() { return root.classList.contains('quiet'); }, firstVisit };
+    return { get quiet() { return root.classList.contains('quiet'); }, syncFocus };
 })();

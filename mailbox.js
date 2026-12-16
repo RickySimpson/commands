@@ -1,6 +1,7 @@
-(() => {
+export default function mountMailbox() {
       'use strict';
-      const $ = id => document.getElementById(id);
+      const tool = document.getElementById('mailboxTool');
+      const $ = id => tool.querySelector('#' + id);
       const mailboxInput = $('mailbox');
       const delegateInput = $('delegate');
       const connectCode = `# If the module is missing, install it once in this PowerShell session:\n# Install-Module -Name ExchangeOnlineManagement -Scope CurrentUser\nImport-Module ExchangeOnlineManagement -ErrorAction Stop\nConnect-ExchangeOnline -ErrorAction Stop`;
@@ -193,4 +194,4 @@
       $('copy-change').addEventListener('click', () => changeCode && copy(changeCode, 'Change script'));
       $('copy-all').addEventListener('click', () => changeCode && copy(connectCode + '\n\n' + changeCode, 'Script', $('script-preview')));
       update();
-    })();
+}

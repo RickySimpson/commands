@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <style>@view-transition { navigation: auto; }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Automatically redact common private details before sharing text with AI. Processing happens in your browser.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
@@ -12,15 +11,16 @@
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/summits.webp">
   <link rel="stylesheet" href="styles.css?v=8f5cbeab114b">
-  <link rel="stylesheet" href="privacy-review.css?v=f2bbb84c7489">
+  <link rel="stylesheet" data-view href="privacy-review.css?v=f2bbb84c7489">
   <link rel="stylesheet" href="workspace.css?v=ef80e398e72b">
-  <link rel="stylesheet" href="alpine.css?v=7d0caac8298b">
-  <script src="scene.js?v=2c701f4ec67e" defer></script>
-  <script src="workspace.js?v=ada17c3ea514" defer></script>
+  <link rel="stylesheet" href="alpine.css?v=5550dee2497b">
+  <script src="scene.js?v=f700d6b8b722" defer></script>
+  <script src="workspace.js?v=edbfdcc0b3b5" defer></script>
   <script src="commands.js?v=63624add30c7" defer></script>
-  <script src="library-navigation.js?v=b343bb5d1a9c" defer></script>
-  <script src="privacy-scan.js?v=9e34a5fa2851" defer></script>
-  <script src="privacy-review.js?v=4750b049dd75" defer></script>
+  <link rel="modulepreload" data-support href="privacy-scan.js?v=9578d2fc98c0">
+  <link rel="modulepreload" data-view href="privacy-review.js?v=df542aa331f0">
+  <link rel="modulepreload" data-catalog href="view-catalog.js?v=888569eb2680" fetchpriority="low">
+  <script src="library-navigation.js?v=6cd704283dc4" defer></script>
 </head>
 <body class="tool-page">
   <a class="skip-link" href="#privacyTool">Skip to Privacy Review</a>
@@ -38,7 +38,7 @@
         </div>
         <span class="library-label" data-icon="layers">Library</span>
         <nav id="filters" aria-label="Command categories"></nav>
-        <a class="library-favorites-link" href="index.html#favorites" data-icon="star">Favorites</a>
+        <a id="favoritesOnly" class="library-favorites-link" href="index.html#favorites" data-icon="star">Favorites</a>
         <p class="nav-label tool-label">Tools</p>
         <a class="library-tool-link" href="shared-mailbox-automapping.html" data-icon="mail">Shared mailbox</a>
         <a class="library-tool-link" href="convert-case.html" data-icon="case">Convert Case</a>
@@ -53,7 +53,7 @@
             <p class="privacy-intro">Remove common private details before sharing text with AI. What you paste stays in this tab.</p>
           </div>
         </header>
-        <label class="mobile-category" for="toolCategory">Library<select id="toolCategory"></select></label>
+        <label class="mobile-category" for="privacy-reviewCategory">Library<select id="privacy-reviewCategory"></select></label>
 
         <div class="privacy-editor">
           <div id="editor">
@@ -71,6 +71,7 @@
         </div>
         <noscript><p>Enable JavaScript to review text on this device.</p></noscript>
       </main>
+      <!-- end workspace -->
     </div>
   </div>
   <dialog id="menuDialog" aria-label="Library navigation"></dialog>

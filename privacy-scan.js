@@ -1,6 +1,6 @@
 'use strict';
 
-function redactPrivateText(source) {
+export default function redactPrivateText(source) {
     const startOver = 'Start over with a brief description of the issue in your own words.';
     if (source.length > 100000) {
         return { title: 'This text is too long', message: 'Start over with an excerpt under 100,000 characters.' };
