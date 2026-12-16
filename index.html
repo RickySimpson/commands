@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <style>@view-transition { navigation: auto; }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Ricky's searchable Windows, PowerShell, and Microsoft 365 command reference, with a Winget Batch Install tool.">
   <meta name="theme-color" content="#f6f8fc">
@@ -9,14 +10,14 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/summits.webp">
-  <link rel="stylesheet" href="styles.css?v=b2dbf8ce128a">
-  <link rel="stylesheet" href="workspace.css?v=533c6e976ca5">
-  <link rel="stylesheet" href="alpine.css?v=d2b538ad12b0">
-  <script src="scene.js?v=c18a8738f692" defer></script>
-  <script src="workspace.js?v=f370014d535d" defer></script>
+  <link rel="stylesheet" href="styles.css?v=8f5cbeab114b">
+  <link rel="stylesheet" href="workspace.css?v=ef80e398e72b">
+  <link rel="stylesheet" href="alpine.css?v=7d0caac8298b">
+  <script src="scene.js?v=2c701f4ec67e" defer></script>
+  <script src="workspace.js?v=ada17c3ea514" defer></script>
   <script src="commands.js?v=63624add30c7" defer></script>
-  <script src="ribbon.js?v=82a10e1de31d" defer></script>
-  <script src="app.js?v=f433a9094e30" defer></script>
+  <script src="ribbon.js?v=fe9b7be4d0b5" defer></script>
+  <script src="app.js?v=860433166ce0" defer></script>
 </head>
 <body class="reference-page">
   <a class="skip-link" href="#commandsContainer">Skip to commands</a>
@@ -52,7 +53,7 @@
             <button id="clearSearch" type="button" hidden>Clear</button>
             <kbd aria-hidden="true" class="key-combo">Ctrl K</kbd>
           </div>
-          <button type="button" data-icon="sliders" id="viewSettings" class="icon-button" title="View options" aria-label="View options" aria-controls="viewOptions" aria-expanded="false"></button>
+          <button type="button" data-icon="sliders" id="viewSettings" class="icon-button" data-tip="View options" aria-label="View options" aria-controls="viewOptions" aria-expanded="false"></button>
           <div id="viewOptions" hidden>
             <h2>View options</h2>
             <label><input type="checkbox" data-focus-mode> Focus Mode</label>

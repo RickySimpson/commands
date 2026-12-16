@@ -154,9 +154,9 @@
         $('copy-change').disabled = !ready;
         $('copy-all').disabled = !ready;
       }
-      function announce(message) {
+      function announce(message, success = true) {
         const status = $('copy-status');
-        status.textContent = message;
+        toolbox.copyFeedback(status, message, success);
         status.classList.add('show');
         clearTimeout(statusTimer);
         statusTimer = setTimeout(() => status.classList.remove('show'), 3300);
@@ -178,7 +178,7 @@
           announce(label + ' copied to clipboard.');
         } catch {
           if (preview) preview.open = true;
-          announce('Copy was blocked. Select the text and copy it manually.');
+          announce('Copy was blocked. Select the text and copy it manually.', false);
         }
       }
       mailboxInput.addEventListener('input', update);

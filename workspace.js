@@ -53,6 +53,50 @@ const toolbox = (() => {
     const narrow = matchMedia('(max-width: 1120px)');
     const collapse = byId('collapse');
 
+    // One viewport-level hint stays outside scrolling lists and tilted planes.
+    // Accessible names belong to the controls, even when hints are dismissed.
+    const tip = document.createElement('span');
+    tip.className = 'control-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    tip.hidden = true;
+    document.body.append(tip);
+    let tipTimer;
+    function hideTip() {
+        clearTimeout(tipTimer);
+        tip.hidden = true;
+    }
+    function showTip(event) {
+        hideTip();
+        if (event.pointerType === 'touch' || drawer.open || shortcuts.open) return;
+        const target = event.target.closest('[data-tip],.collapsed .sidebar :is(a,button)');
+        const label = target?.dataset.tip || target?.querySelector('.nav-name')?.textContent;
+        if (!label || (event.type === 'focusin' && !target.matches(':focus-visible'))) return;
+        tipTimer = setTimeout(() => {
+            if (!target.isConnected || !target.offsetWidth || target.disabled) return;
+            const r = target.getBoundingClientRect();
+            if (target.matches('#viewSettings[aria-expanded=true],.copied')) return;
+            tip.textContent = label;
+            tip.hidden = false;
+            const left = r.left + (r.width - tip.offsetWidth) / 2;
+            const top = r.top - tip.offsetHeight - 7;
+            tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 8, left)) + 'px';
+            tip.style.top = (top < 5 ? r.bottom + 7 : top) + 'px';
+        }, event.type === 'focusin' ? 200 : 460);
+    }
+    document.addEventListener('pointerover', showTip);
+    document.addEventListener('focusin', showTip);
+    for (const name of ['pointerout','pointerdown','focusout','keydown','scroll']) {
+        document.addEventListener(name, hideTip, true);
+    }
+    window.addEventListener('resize', hideTip);
+
+    function copyFeedback(status, message, success = true) {
+        status.classList.toggle('copy-success', success);
+        status.classList.toggle('copy-error', !success);
+        status.replaceChildren(message);
+        if (success) status.prepend(icon('check'));
+    }
+
     function setupNavigation() {
         document.querySelectorAll('[data-icon]').forEach(control => {
             control.prepend(icon(control.dataset.icon));
@@ -69,7 +113,6 @@ const toolbox = (() => {
             const label = document.createElement('span');
             label.className = 'nav-name';
             label.textContent = text.textContent.trim();
-            control.title = label.textContent;
             text.replaceWith(label);
         }
         const nav = byId('filters');
@@ -81,13 +124,24 @@ const toolbox = (() => {
         if (navigator.platform.includes('Mac')) {
             document.querySelectorAll('.key-combo').forEach(key => { key.textContent = '⌘ K'; });
         }
-        updateCollapse();
+        restoreNavigation();
     }
 
+    function restoreNavigation() {
+        try {
+            workspace.classList.toggle('collapsed', sessionStorage.getItem('toolkit.collapsed') === 'true');
+        } catch {}
+        updateCollapse();
+    }
+    window.addEventListener('pageshow', e => {
+        if (e.persisted) restoreNavigation();
+    });
     function updateCollapse() {
         const compact = workspace.classList.contains('collapsed');
-        collapse.title = narrow.matches ? 'Close menu' : (compact ? 'Expand sidebar' : 'Collapse sidebar');
-        collapse.setAttribute('aria-label', collapse.title);
+        const action = narrow.matches ? 'Close menu' : (compact ? 'Expand sidebar' : 'Collapse sidebar');
+        collapse.removeAttribute('title');
+        collapse.dataset.tip = action;
+        collapse.setAttribute('aria-label', action);
         collapse.replaceChildren(icon(narrow.matches ? 'close' : 'panel'));
     }
     function closeDrawer() {
@@ -116,6 +170,7 @@ const toolbox = (() => {
     collapse.addEventListener('click', () => {
         if (drawer.open) return closeDrawer();
         workspace.classList.toggle('collapsed');
+        try { sessionStorage.setItem('toolkit.collapsed', String(workspace.classList.contains('collapsed'))); } catch {}
         updateCollapse();
     });
     function openShortcuts() {
@@ -139,5 +194,5 @@ const toolbox = (() => {
 
         document.body.classList.add('ready');
     });
-    return { icon, categories };
+    return { icon, categories, copyFeedback };
 })();

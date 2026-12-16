@@ -25,13 +25,25 @@ const alpineScene = (() => {
     }
     layer('boughs');
     let focus = false;
-    try { focus = localStorage.getItem('toolkit.focusMode') === 'true'; } catch {}
+    let firstVisit = false;
+    try {
+        focus = localStorage.getItem('toolkit.focusMode') === 'true';
+        firstVisit = !localStorage.getItem('toolkit.visited') && !location.hash;
+        localStorage.setItem('toolkit.visited', '1');
+    } catch {}
+    if (firstVisit && !focus && !reduced.matches && !lowPower) {
+        root.classList.add('arrival');
+        // Remove the entrance state so a restored tab or mode change never replays it.
+        window.addEventListener('pageshow', () => {
+            setTimeout(() => root.classList.remove('arrival'), 850);
+        }, {once:true});
+    }
     let frame = 0;
     function rest() {
         cancelAnimationFrame(frame);
         frame = 0;
-        root.style.removeProperty('--pan');
-        root.style.removeProperty('--pitch');
+        scene.style.removeProperty('--pan');
+        scene.style.removeProperty('--pitch');
     }
     function update() {
         rest();
@@ -65,15 +77,20 @@ const alpineScene = (() => {
     reduced.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
     window.addEventListener('pageshow', update);
+    // Limit inherited motion values to the landscape, away from the command DOM.
+    let x, y;
     window.addEventListener('pointermove', event => {
-        if (frame || focus || lowPower || reduced.matches || document.hidden || !fine.matches) return;
+        if (focus || lowPower || reduced.matches || document.hidden || !fine.matches) return;
+        x = event.clientX;
+        y = event.clientY;
+        if (frame) return;
         frame = requestAnimationFrame(() => {
             frame = 0;
-            root.style.setProperty('--pan', (event.clientX / innerWidth - .5).toFixed(3));
-            root.style.setProperty('--pitch', (event.clientY / innerHeight - .5).toFixed(3));
+            scene.style.setProperty('--pan', (x / innerWidth - .5).toFixed(3));
+            scene.style.setProperty('--pitch', (y / innerHeight - .5).toFixed(3));
         });
     }, {passive:true});
     document.documentElement.addEventListener('pointerleave', rest);
     update();
-    return { get quiet() { return root.classList.contains('quiet'); } };
+    return { get quiet() { return root.classList.contains('quiet'); }, firstVisit };
 })();

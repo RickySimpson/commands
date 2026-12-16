@@ -26,13 +26,7 @@ dialog::backdrop { background:#0c214755; backdrop-filter:blur(4px); }
 @keyframes reveal { from { opacity:0; transform:translateY(7px); } }
 @keyframes slide { from { transform:translateX(-100%); } }
 @keyframes sweep { from { transform:translateX(-120%); } to { transform:translateX(120%); } }
-@keyframes rise { from { transform:translateY(9px) scale(.995); opacity:.4; } }
-@keyframes select { from { transform:translateX(-3px); } }
-@keyframes arrive { from { opacity:.45; transform:translate3d(8px,0,0); } }
 @media(prefers-reduced-motion:no-preference) {
-    /* Let each destination animate on arrival, including deep links and redirects. */
-    .sidebar .library-tool-link[aria-current=page] { animation:arrive .22s var(--ease); }
-    .batch-workspace,.mailbox-layout,.privacy-editor,.case-layout { animation:rise .31s var(--ease); }
     .case-status:not(:empty),.batch-status:not(:empty),#feedback:not(:empty),#copy-status.show { animation:reveal .21s var(--ease); }
     .privacy-editor #review:not([hidden]),details[open] > .detail-content { animation:emerge .25s var(--ease); }
     .batch-app:has(input:checked) .batch-app-icon { animation:favorite .24s var(--spring); }
