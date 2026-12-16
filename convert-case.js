@@ -75,11 +75,11 @@
         status.textContent = '';
         try {
             await navigator.clipboard.writeText(text);
-            if (result.value === text) status.textContent = 'Result copied.';
+            if (result.value === text) toolbox.copyFeedback(status, 'Result copied.');
         } catch {
             if (result.value !== text) return;
             result.select();
-            status.textContent = 'Copy was blocked. The result is selected so you can copy it manually.';
+            toolbox.copyFeedback(status, 'Copy was blocked. The result is selected so you can copy it manually.', false);
         }
     });
 

@@ -44,7 +44,7 @@ function dismiss(instant = false, restoreFocus = false) {
         card.append(panel);
     });
 }
-function selectCommand(card, panel, keyboard = false) {
+function selectCommand(card, panel, keyboard = false, instant = false) {
     const toggle = card.querySelector('.row-toggle');
     if (selection?.card === card) {
         dismiss(false, true);
@@ -57,7 +57,7 @@ function selectCommand(card, panel, keyboard = false) {
     selection = {card, panel, toggle};
     card.classList.add('selected');
     toggle.setAttribute('aria-expanded','true');
-    placePanel(false, swap);
+    placePanel(instant, swap);
     if (keyboard) panel.focus({preventScroll:true});
 }
 
@@ -78,9 +78,9 @@ function savePreference(key, value) {
     catch { announce('Browser storage is unavailable. This preference will last for this visit.'); }
 }
 let statusTimer;
-function announce(message, duration = 5000) {
+function announce(message, duration = 5000, success = false) {
     clearTimeout(statusTimer);
-    $('copyStatus').textContent = message;
+    toolbox.copyFeedback($('copyStatus'), message, success);
     statusTimer = setTimeout(() => { $('copyStatus').textContent = ''; }, duration);
 }
 function element(tag, className, text) {
@@ -100,7 +100,7 @@ async function copyText(text, success, control) {
     try {
         if (!navigator.clipboard) throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(text);
-        announce(success, 2100);
+        announce(success, 2100, true);
         if (control?.closest('.row-details,.selected')) alpineRibbon.flash();
         if (control) {
             const main = control.classList.contains('copy-main');
@@ -195,11 +195,11 @@ function renderRow(item) {
         }
     });
     favorite.append(icon('star'));
-    favorite.title = 'Toggle favorite';
+    favorite.dataset.tip = 'Toggle favorite';
     favorite.className = 'favorite-btn';
     favorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
     const copy = button('', 'Copy ' + item.name, () => copyText(item.command, 'Copied ' + titleText, copy));
-    copy.title = 'Copy command';
+    copy.dataset.tip = 'Copy command';
     copy.append(icon('copy'));
     actions.append(copy);
     header.append(favorite, toggle, actions);
@@ -236,10 +236,12 @@ function renderRow(item) {
     const controls = element('div','detail-tools');
     const panelFavorite = button('', 'Favorite: ' + item.name, () => favorite.click());
     panelFavorite.className = 'icon-button favorite-btn';
+    panelFavorite.dataset.tip = 'Toggle favorite';
     panelFavorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
     panelFavorite.append(icon('star'));
     const close = button('', 'Close command details', () => dismiss(false, true));
     close.className = 'icon-button close-details';
+    close.dataset.tip = 'Close details · Esc';
     close.append(icon('close'));
     controls.append(panelFavorite, close);
     heading.append(type, controls);
@@ -264,7 +266,7 @@ function renderRow(item) {
     else {
         // Short commands can also wrap on a phone or at high zoom.
         const updateWrap = () => {
-            wrap.title = wrap.textContent;
+            wrap.dataset.tip = wrap.textContent;
             wrap.replaceChildren(icon('wrap'));
         };
         updateWrap();
@@ -315,7 +317,7 @@ function renderCommands() {
         fold.setAttribute('aria-expanded','true');
         heading.append(fold);
         header.append(heading);
-        fold.title = 'Collapse or expand ' + category;
+        fold.dataset.tip = 'Collapse or expand ' + category;
         const workflow = ['Windows Repair', 'Windows Update'].includes(category);
         const grid = element(workflow ? 'ol' : 'div', 'command-list' + (workflow ? ' workflow' : ''));
         items.forEach(item => {
@@ -481,5 +483,5 @@ revealHash();
 // The desktop starting pose is the real second PowerShell command. Fragment links take precedence.
 if (!location.hash && !inlineDetails.matches && !searchInput.value) {
     const initial = $('powershell-get-installed-printers');
-    if (initial) selectCommand(initial, initial.querySelector('.row-details'));
+    if (initial) selectCommand(initial, initial.querySelector('.row-details'), false, !alpineScene.firstVisit);
 }

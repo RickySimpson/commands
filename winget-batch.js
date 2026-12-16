@@ -106,12 +106,12 @@
         feedback.textContent = '';
         try {
             await navigator.clipboard.writeText(text);
-            if (field.value === text) feedback.textContent = successMessage;
+            if (field.value === text) toolbox.copyFeedback(feedback, successMessage);
         } catch {
             if (field.value !== text) return;
             field.focus();
             field.select();
-            feedback.textContent = 'Clipboard unavailable. The text is selected for manual copying.';
+            toolbox.copyFeedback(feedback, 'Clipboard unavailable. The text is selected for manual copying.', false);
         }
     }
 

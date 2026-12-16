@@ -72,7 +72,7 @@
         if (!text || copy.hidden) return;
         try {
             await navigator.clipboard.writeText(text);
-            if (text === output.textContent) feedback.textContent = 'Redacted text copied.';
+            if (text === output.textContent) toolbox.copyFeedback(feedback, 'Redacted text copied.');
         } catch {
             if (text !== output.textContent) return;
             output.focus();
@@ -81,7 +81,7 @@
             const selection = window.getSelection();
             selection.removeAllRanges();
             selection.addRange(range);
-            feedback.textContent = 'Clipboard unavailable. The redacted text is selected for manual copying.';
+            toolbox.copyFeedback(feedback, 'Clipboard unavailable. The redacted text is selected for manual copying.', false);
         }
     });
     window.addEventListener('pagehide', reset);

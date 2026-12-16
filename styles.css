@@ -97,7 +97,7 @@ kbd {
 }
 #viewOptions h2 { margin:0 0 5px; font-size:15px; }
 #viewOptions label { display:flex; gap:10px; align-items:center; cursor:pointer; min-height:39px; }
-#viewOptions input { margin:0; width:16px; height:16px; }
+#viewOptions input { margin:0; }
 .favorite-btn .glyph { width:17px; height:17px; color:#7d8da3; transition:color var(--quick),transform .2s var(--spring); }
 .favorite-btn[aria-pressed=true] .glyph { color:#ab6604; fill:#ffbb38; }
 .favorite-btn.toggled[aria-pressed=true] .glyph { animation:favorite .34s var(--spring); }
