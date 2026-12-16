@@ -132,8 +132,7 @@
 .focus-option { display:flex; align-items:center; gap:10px; padding-top:12px; border-top:1px solid var(--border); }
 .index-plane { grid-column:2; min-width:0; position:relative; padding:0 .7vw; }
 #commandsContainer { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#6489c680 transparent;
-    height:min(calc(11.5 * var(--row)),68dvh); padding-bottom:.8vw; outline-offset:1px; }
-#commandsContainer:empty { height:0; }
+    padding-bottom:.8vw; outline-offset:1px; }
 #noResults { padding-inline:8px; }
 .results-toolbar:has(#resultCount:not(:empty,.sr-only)) { padding:.85em .55em .2em; font-size:13px; color:#243f6d; }
 .category-header h2 {
@@ -309,11 +308,45 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
 .selected .row-actions button.copied:hover:enabled { color:white; background:#03563f; }
 .selected .row-actions button:not(.copied):hover:enabled { color:white; }
 .code-preview .syntax-comment { color:#43526e; }
+/* Interpolate only the change of mode. Recalculate both endpoints immediately
+   on resize or sidebar collapse so the library never travels to a stale width. */
+@property --browse-progress {
+    syntax:'<number>';
+    inherits:false;
+    initial-value:0;
+}
 @media(min-width:900px) {
+    /* Keep the search bar and first row anchored as results change. The
+       library can extend over the unused detail track while browsing. */
+    .index-plane {
+        --browse-width:clamp(450px,36vw,900px);
+        --browse-offset:calc(50vw - var(--edge) - var(--air) - var(--side) - var(--browse-width) / 2);
+        --library-height:66dvh;
+        --browse-progress:0;
+        place-self:start; margin-top:21dvh;
+        width:calc(var(--list) + (var(--browse-width) - var(--list)) * var(--browse-progress));
+        left:calc(var(--browse-offset) * var(--browse-progress));
+    }
+    .index-plane:not(:has(.row-toggle[aria-expanded=true])) {
+        --browse-progress:1;
+        transform:perspective(106vw) rotateY(10deg) rotateZ(.9deg) scaleX(1.01) translateY(2.5%);
+    }
+    #commandsContainer { max-height:var(--library-height); }
+    .index-plane:has(#resultCount:not(:empty,.sr-only)) #commandsContainer { max-height:calc(var(--library-height) - 2.4rem); }
     .search-panel:has(#searchInput:focus) ~ .index-plane { transform:none; }
-    .index-plane:has(#resultCount:not(:empty)) #commandsContainer { height:auto; max-height:min(calc(11.5 * var(--row) + 1vw),61dvh); }
     #detailHost:has(.long-code,.long-title) { margin-top:6dvh; }
     .row-details { max-height:71dvh; }
+}
+@media(min-width:900px) and (prefers-reduced-motion:no-preference) {
+    /* Start the return gently while the ribbon retracts. On selection the
+       leading edge moves first, leaving room for the unfolding surface. */
+    html:not(.quiet) .ready .index-plane {
+        --travel:340ms cubic-bezier(.23,.8,.22,1);
+        transition:--browse-progress var(--travel),transform var(--travel),box-shadow .24s var(--ease);
+    }
+    html:not(.quiet) .ready .index-plane:not(:has(.row-toggle[aria-expanded=true])) {
+        --travel:300ms cubic-bezier(.55,0,.26,1) 55ms;
+    }
 }
 #copyStatus:not(:empty) { bottom:4dvh; }
 
@@ -369,7 +402,7 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
     #openMenu { display:inline-flex; align-items:center; justify-content:center; width:40px; min-height:40px; color:#071232; }
     #openMenu .glyph { width:23px; height:auto; }
     .search-panel { left:max(242px,24vw); width:44vw; top:5dvh; }
-    .index-plane { padding-inline:10px; }
+    .index-plane { padding-inline:10px; --browse-width:min(58vw,620px); }
     .row-summary { gap:6px; }
     .row-summary button:not(.row-toggle) { width:34px; }
     .sidebar { margin:0; width:100%; max-height:none; height:100dvh; padding:12px; transform:none; --navrow:45px; font-size:15px; border-radius:0; }
@@ -387,6 +420,7 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
     .brand-mark { width:36px; }
 }
 @media(max-height:680px) and (min-width:900px) {
+    .index-plane { --library-height:70dvh; margin-top:18dvh; }
     .search-panel { top:3vh; height:44px; }
     .row-details { max-height:76dvh; gap:10px; padding-block:14px; }
     .detail-text { margin:0; }
@@ -499,12 +533,11 @@ pre code .syntax-verb:first-child { color:#ffdb44; }
     .tool-page .batch-output { position:sticky; top:20px; }
     .tool-page .collapsed .masthead { margin-left:11vw; }
     .search-panel {
-        top:10.4dvh; left:calc(var(--side) + var(--air) + 2vw); width:34.5vw;
+        top:8dvh; left:calc(32.75vw - var(--edge)); width:34.5vw;
         height:clamp(48px,3.5vw,7.1dvh);
         transform:perspective(121vw) rotateY(-8deg) rotateZ(-3deg);
     }
     .search-panel .search-box input { font-size:clamp(17px,1.31vw,29px); }
-    .collapsed .search-panel { left:calc(var(--side) + 15vw); }
     .index-plane { padding:.35vw .58vw 0; transform:perspective(79vw) rotateY(22deg) rotateZ(2deg) scaleX(1.045) translateY(3.5%); }
     .category-header h2 { font-size:clamp(17px,1.29vw,29px); }
     .category-header button { font-size:clamp(12px,.93vw,21px); }
