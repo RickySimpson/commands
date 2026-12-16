@@ -156,7 +156,10 @@ const alpineRibbon = (() => {
         // Traverse the same timeline backwards on close, even if interrupted mid-fold.
         const phase=closing ? closing.from*(1-clamp((now-closing.start)/closing.duration)) : time;
         current.phase=phase;
-        const progress=smooth(clamp(phase/.57));
+        // During a desktop opening the wider browsing plane initially spans
+        // both seams. Give it a head start before the ribbon leaves the row.
+        const lead=current.travel ? .13 : 0;
+        const progress=smooth(clamp((phase-lead)/(.57-lead)));
         const spread=smooth(clamp((phase-.56)/.37));
         const inset=((1-spread)*100).toFixed(2)+'%';
         // Sweep the actual selectable code across the glass from the joining edge.
@@ -164,7 +167,7 @@ const alpineRibbon = (() => {
             (inline ? 'inset(-20px -8px -32px '+inset+')' : 'inset(-20px '+inset+' -32px -8px)');
         shine=current.pulse ? (now-current.pulse)/260 : -1;
         if(shine>=1) {current.pulse=0;shine=-1;}
-        if (visible<r.height*.65 || !r.height || !end.height ||
+        if (visible<r.height*.65 || !r.height || !end.height || (!inline && end.left<=r.left) ||
             end.top>innerHeight || end.bottom<0 || end.top<panel.getBoundingClientRect().top-3) {
             canvas.hidden=true;
         } else {
@@ -173,7 +176,7 @@ const alpineRibbon = (() => {
             const e={x:end.left,y:end.top+h*.5,h:h-1};
             draw(s,e,inline,progress);
         }
-        if(closing && !progress) return finish();
+        if(closing && !phase) return finish();
         if(time<1 || closing || now<until || shine>=0) schedule();
     }
     function schedule() {
@@ -214,7 +217,7 @@ const alpineRibbon = (() => {
             }
             return seam;
         }
-        current={row,panel,code,from:edge(row),to:edge(code),inline,duration,began:performance.now(),phase:0};
+        current={row,panel,code,from:edge(row),to:edge(code),inline,travel:!inline && !swap,duration,began:performance.now(),phase:0};
         if (duration) {
             const fold=inline ? 'translateY(-10px) scale(.97)' :
                 'perspective(1000px) translate3d(-5%,0,-125px) rotateY(-18deg)';
@@ -235,8 +238,10 @@ const alpineRibbon = (() => {
         const start=getComputedStyle(panel);
         const initial={opacity:start.opacity,transform:start.transform};
         current.animation?.cancel();
-        current.animation=panel.animate([initial,{opacity:0,transform:'translateX(-4%) scale(.94)'}],
-            {duration:190,fill:'forwards',easing:'ease-in'});
+        const exit=current.inline ? 'translateY(-10px) scale(.97)' :
+            'perspective(1000px) translate3d(4%,0,-85px) rotateY(-10deg)';
+        current.animation=panel.animate([initial,{opacity:0,transform:exit}],
+            {duration:closing.duration,fill:'forwards',easing:'ease-out'});
         schedule();
     }
     function flash() {

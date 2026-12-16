@@ -7,13 +7,28 @@ const categoryControls = [];
 const inlineDetails = matchMedia('(max-width: 899px)');
 const results = $('commandsContainer');
 let selection = null;
-function placePanel() {
+function placePanel(instant, swap = false) {
     if (!selection) return;
-    const {card, panel} = selection;
-    (inlineDetails.matches ? card : $('detailHost')).append(panel);
-    alpineRibbon.attach(card, panel, inlineDetails.matches, true);
+    const {card, panel, toggle} = selection;
+    const inline = inlineDetails.matches;
+    const host = inline ? card : $('detailHost');
+    const focused = panel.contains(document.activeElement) ? document.activeElement : null;
+    if (panel.parentNode !== host) host.append(panel);
+    panel.hidden = false;
+    // Keep the selection visible as well when crossing the inline breakpoint.
+    if (inline) {
+        card.scrollIntoView({block:card.offsetHeight > innerHeight - 80 ? 'start' : 'nearest'});
+    } else {
+        const row = toggle.getBoundingClientRect();
+        const area = results.getBoundingClientRect();
+        if (row.top < area.top || row.bottom > area.bottom) {
+            results.scrollTop += row.top - area.top - (area.height - row.height)/2;
+        }
+    }
+    focused?.focus({preventScroll:true});
+    alpineRibbon.attach(card, panel, inline, instant, swap);
 }
-inlineDetails.addEventListener('change', placePanel);
+inlineDetails.addEventListener('change', () => placePanel(true));
 function dismiss(instant = false, restoreFocus = false) {
     if (!selection) return;
     const {card, toggle, panel} = selection;
@@ -42,18 +57,7 @@ function selectCommand(card, panel, keyboard = false) {
     selection = {card, panel, toggle};
     card.classList.add('selected');
     toggle.setAttribute('aria-expanded','true');
-    if (!inlineDetails.matches) $('detailHost').append(panel);
-    panel.hidden = false;
-    if (inlineDetails.matches) {
-        card.scrollIntoView({block:card.offsetHeight > innerHeight - 80 ? 'start' : 'nearest'});
-    } else {
-        const row = toggle.getBoundingClientRect();
-        const area = results.getBoundingClientRect();
-        if (row.top < area.top || row.bottom > area.bottom) {
-            results.scrollTop += row.top - area.top - (area.height - row.height)/2;
-        }
-    }
-    alpineRibbon.attach(card, panel, inlineDetails.matches, false, swap);
+    placePanel(false, swap);
     if (keyboard) panel.focus({preventScroll:true});
 }
 
